@@ -1,0 +1,48 @@
+import json, sys, unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+import live
+
+sys.path.insert(0, str(Path(__file__).parent / 'pipeline'))
+from versions import judge
+
+END = date(2026, 10, 31)
+
+
+def fly(start, days, a='ATL', b='CHS'):
+    d = date.fromisoformat(start)
+    return [(str(d + timedelta(i)), a, b) for i in range(days)]
+
+
+class Rebuilt(unittest.TestCase):
+    def test_gap_then_flying_everywhere_is_a_rebuild(self):
+        v = judge(fly('2026-01-01', 100) + fly('2026-06-01', 153, 'MSP', 'SEA'), '73R', END)
+        self.assertEqual((v['now'], v['back'], 'likely' in v), ('739', '2026-06-01', False))
+
+    def test_gap_without_the_new_routes_is_only_likely(self):
+        self.assertEqual(judge(fly('2026-01-01', 100) + fly('2026-06-01', 153), '73J', END)['likely'], 1)
+
+    def test_atlanta_only_is_still_the_old_layout(self):
+        self.assertEqual(judge(fly('2026-01-01', 304), '73J', END), {'was': '73J', 'now': '73J', 'last': '2026-10-31'})
+
+    def test_one_odd_trip_changes_nothing(self):
+        self.assertEqual(judge(fly('2026-01-01', 304) + fly('2026-05-01', 1, 'MCI', 'SLC'), '73R', END)['now'], '73R')
+
+    def test_going_quiet_at_the_end_is_flagged(self):
+        self.assertEqual(judge(fly('2026-01-01', 280), '73R', END)['shop'], 1)
+
+
+class Files(unittest.TestCase):
+    def test_page_builds_with_all_its_data(self):
+        p = live.page().decode()
+        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/'):
+            self.assertNotIn(hole, p)
+
+    def test_every_version_has_a_layout(self):
+        ids = {y['id'] for y in json.loads((live.HERE / 'data/layouts.json').read_text())}
+        self.assertLessEqual({v['now'] for v in live.VERSIONS.values()}, ids)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -v
+      - name: Check the layouts still add up to Delta's seat counts
+        run: python pipeline/layouts.py && git diff --exit-code data/layouts.json
+      - name: Check the page's script parses
+        run: |
+          python -c "import live,re; open('/tmp/page.js','w').write(re.search(r'<script>(.*)</script>', live.page().decode(), re.S)[1])"
+          node --check /tmp/page.js
