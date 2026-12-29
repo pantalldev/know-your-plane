@@ -36,12 +36,32 @@ class Rebuilt(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_page_builds_with_all_its_data(self):
         p = live.page().decode()
-        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/'):
+        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/', '/*WORLD*/'):
             self.assertNotIn(hole, p)
 
     def test_every_version_has_a_layout(self):
-        ids = {y['id'] for y in json.loads((live.HERE / 'data/layouts.json').read_text())}
-        self.assertLessEqual({v['now'] for v in live.VERSIONS.values()}, ids)
+        self.assertLessEqual({v['now'] for v in live.VERSIONS.values()}, {y['id'] for y in live.LAYOUTS['all']})
+
+    def test_every_drawn_seat_is_counted_once(self):
+        for y in live.LAYOUTS['all']:
+            seats = [f'{n}{l}' for _, rows in y['decks'] for n, letters, _ in rows for l in letters if l not in '. ']
+            self.assertEqual(len(seats), len(set(seats)), y['id'])
+            if seats:
+                self.assertEqual(len(seats), sum(n for _, n in y['seats']), y['id'])
+
+    def test_exit_rows_exist(self):
+        for y in live.LAYOUTS['all']:
+            rows = {r[0] for _, deck in y['decks'] for r in deck}
+            self.assertFalse(rows and set(y['exits']) - rows, y['id'])
+
+    def test_every_layout_has_a_named_plane_airline_and_source(self):
+        for y in live.LAYOUTS['all']:
+            self.assertIn(y['type'], live.TYPES)
+            self.assertIn(y['air'], live.AIRLINES)
+            self.assertTrue(y['url'].startswith('https://'))
+
+    def test_airlines_cover_every_aliased_callsign(self):
+        self.assertLessEqual(set(live.ALIAS.values()), set(live.AIRLINES))
 
 
 if __name__ == '__main__':

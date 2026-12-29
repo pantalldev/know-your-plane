@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m unittest discover -v
-      - name: Check the layouts still add up to Delta's seat counts
+      - name: Check the layouts still add up to the airlines' seat counts
         run: python pipeline/layouts.py && git diff --exit-code data/layouts.json
       - name: Check the page's script parses
         run: |

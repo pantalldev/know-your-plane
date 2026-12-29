@@ -1,4 +1,4 @@
-"""Work out which 737-900ER layout every Delta plane has. Writes data/versions.json and data/tails.json.
+"""Work out which 737-900ER layout every Delta plane has. Writes data/versions.json.
 
 Delta bought 130 of these new (N801-N930) and 33 used (N931-N963). The used ones came with one of two older
 layouts and are being rebuilt to match the rest. Delta said the ones still waiting would stay on short flights
@@ -51,14 +51,12 @@ def judge(legs, was, end):
 
 
 def main():
-    seats, tails = collections.defaultdict(dict), {}
+    seats = collections.defaultdict(dict)
     for y in YEARS:
         for r in inventory(y):
             if r['CARRIER'] == 'DL' and r['NUMBER_OF_SEATS']:
                 n = int(float(r['NUMBER_OF_SEATS']))
                 seats[tail(r['TAIL_NUMBER'])][y] = n
-                if y == YEARS[-1]:
-                    tails[tail(r['TAIL_NUMBER'])] = [n, r['MANUFACTURE_YEAR']]
     kind, legs = aircraft(), collections.defaultdict(list)
     with ProcessPoolExecutor(4) as ex:
         for month in ex.map(delta, MONTHS):
@@ -79,7 +77,6 @@ def main():
                 assert early == (seats[t][2025] == 180), f'{t} disagrees with the inventory'
                 checked += 1
     (DATA / 'versions.json').write_text(json.dumps(out, separators=(',', ':')))
-    (DATA / 'tails.json').write_text(json.dumps(tails, separators=(',', ':')))
     print(len(out), 'planes,', collections.Counter(v['now'] for v in out.values()), '| inventory agrees on all', checked, 'it can check')
 
 
