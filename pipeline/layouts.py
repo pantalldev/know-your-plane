@@ -6,7 +6,7 @@ Rows are "20-22 23:ABC 24-30e:DG": no letters means the whole row, o or e means 
 import json, re
 from common import DATA
 
-READ = '2026-12-28'
+READ = '2026-12-28'       # Delta to ANA; the rest were read a day later
 OUT, SEEN = [], {}
 AIR = {
  'DAL': dict(name='Delta', cab=dict(D='Delta One', W='Delta Premium Select', F='Delta First', C='Delta Comfort', M='Delta Main'), url='https://www.delta.com/us/en/aircraft/'),
@@ -19,6 +19,37 @@ AIR = {
  'UAE': dict(name='Emirates', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.emirates.com/us/english/experience/seating-charts/'),
  'SIA': dict(name='Singapore Airlines', cab=dict(F='Suites and First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.singaporeair.com/content/dam/sia/web-assets/pdfs/flying-withus/our-story/'),
  'ANA': dict(name='ANA', cab=dict(F='First', J='Business', P='Premium Class', W='Premium Economy', Y='Economy'), url='https://www.ana.co.jp/en/us/'),
+ 'AFR': dict(name='Air France', cab=dict(F='La Première', J='Business', W='Premium', Y='Economy', S='Business and Economy'), url='https://wwws.airfrance.us/information/prepare/nos-avions/'),
+ 'KLM': dict(name='KLM', cab=dict(J='World Business Class', W='Premium Comfort', P='Economy Comfort', Y='Economy', S='Business and Economy'), url='https://www.klm.com/information/travel-class-extra-options/aircraft-types/'),
+ 'VIR': dict(name='Virgin Atlantic', cab=dict(J='Upper Class', W='Premium', P='Economy Delight', Y='Economy'), url='https://www.virginatlantic.com/en-US/experience/meet-our-fleet'),
+ 'ASA': dict(name='Alaska', cab=dict(F='First', P='Premium Class', Y='Main Cabin'), url='https://www.alaskaair.com/content/travel-info/our-aircraft/'),
+ 'JBU': dict(name='JetBlue', cab=dict(J='Mint', P='EvenMore', Y='Core'), url='https://www.jetblue.com/flying-with-us/our-planes/'),
+ 'FFT': dict(name='Frontier', cab=dict(Y='Every seat'), url='https://www.flyfrontier.com/travel/travel-info/seating-info/'),
+ 'AAY': dict(name='Allegiant', cab=dict(Y='Every seat'), url='https://newsroom.allegiantair.com/press-releases/press-release-details/2026/ALLEGIANT-TRAVEL-COMPANY-FOURTH-QUARTER-AND-FULL-YEAR-2025-FINANCIAL-RESULTS/'),
+ 'ACA': dict(name='Air Canada', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.aircanada.com/'),
+ 'QFA': dict(name='Qantas', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.qantas.com/en-us/onboard/fleet'),
+ 'ANZ': dict(name='Air New Zealand', cab=dict(F='Business Premier Luxe', J='Business Premier', W='Premium Economy', Y='Economy'), url='https://www.airnewzealand.com/'),
+ 'CPA': dict(name='Cathay Pacific', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.cathaypacific.com/cx/en_US/flying-with-us/aircraft-and-fleet/'),
+ 'KAL': dict(name='Korean Air', cab=dict(F='First', J='Prestige', W='Premium', Y='Economy'), url='https://www.koreanair.com/contents/plan-your-travel/in-flight-experience/fleet'),
+ 'JAL': dict(name='Japan Airlines', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.jal.co.jp/jp/en/aircraft/conf/'),
+ 'EVA': dict(name='EVA Air', cab=dict(J='Royal Laurel', W='Premium Economy', Y='Economy'), url='https://www.evaair.com/en-us/fly-prepare/'),
+ 'CAL': dict(name='China Airlines', cab=dict(J='Premium Business', W='Premium Economy', Y='Economy'), url='https://www.china-airlines.com/us/en/'),
+ 'SJX': dict(name='Starlux', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.starlux-airlines.com/en-US/experience/walk-into-starlux/our-fleet'),
+ 'PAL': dict(name='Philippine Airlines', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.philippineairlines.com/us/en/'),
+ 'AIC': dict(name='Air India', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.airindia.com/'),
+ 'EIN': dict(name='Aer Lingus', cab=dict(J='Business', Y='Economy'), url='https://www.aerlingus.com/experience/our-aircraft/'),
+ 'QTR': dict(name='Qatar Airways', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.qatarairways.com/'),
+ 'ETD': dict(name='Etihad', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.etihad.com/en/plan/fly-with-etihad/our-fleet'),
+ 'THY': dict(name='Turkish Airlines', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://investor.turkishairlines.com/en/financial-and-operational/fleet'),
+ 'ETH': dict(name='Ethiopian', cab=dict(J='Cloud Nine', Y='Economy'), url='https://www.ethiopianairlines.com/explore/fleet/seat-map'),
+ 'SWR': dict(name='Swiss', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://newsroom.swiss.com/en/'),
+ 'AUA': dict(name='Austrian', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.austrian.com/us/en/aircraft-fleet'),
+ 'SAS': dict(name='SAS', cab=dict(J='Business', W='Plus', Y='Go'), url='https://www.sasgroup.net/newsroom/press-releases/'),
+ 'LOT': dict(name='LOT Polish', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.lot.com/us/en/explore/about-lot/fleet/'),
+ 'ITY': dict(name='ITA Airways', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://www.ita-airways.com/us/en/world-of-ita-airways/discover-ita-airways/fleet/long-haul'),
+ 'IBE': dict(name='Iberia', cab=dict(F='First', J='Business', W='Premium Economy', Y='Economy'), url='https://grupo.iberia.com/fleet'),
+ 'ICE': dict(name='Icelandair', cab=dict(J='Saga Premium', Y='Economy'), url='https://www.icelandair.com/about/our-fleet/'),
+ 'CMP': dict(name='Copa', cab=dict(J='Business', Y='Economy'), url='https://www.copaair.com/en-us/travel-experience/our-fleet/'),
 }
 
 
@@ -293,6 +324,113 @@ NHD('B763', 'Domestic, 270 seats', 'b767_300', [('P', 10, 'AC D HK', '1-2'), ('Y
 NHD('B738', '', '738', [('P', 8, 'AC HK', '1-2'), ('Y', 158, 'ABC HJK', '5-30 31:HK')], (14, 15))
 NHD('A21N', '', 'a321_neo', [('P', 8, 'AC HK', '1-2'), ('Y', 186, 'ABC HJK', '5-9 10:BCHJ 11:HJK 12-22 23:ABCHJ 24:HJK 25-36 37:ABC')], (11, 24))
 NHD('DH8D', '', 'q84', [('Y', 74, F4, '1:AB 2-19')], (1, 2))
+
+OLDER = len(OUT)
+
+# ---------- Air France ----------
+AF = lambda t, v, page, c, ex=(), **k: add('AFR', t, v, c, page, ex, **k)
+AJ, AW, AY = 'A DH L', 'AB DEGH KL', 'ABC DEGH JKL'
+A8 = 'ABDEGHKL'
+AF('B77W', 'With La Première, 296 seats', 'b777', [('F', 4, 'A EF L', '1'), ('J', 58, 'A EF L', '3-6 9:AL 10-12 14-20'), ('W', 28, 'AB EFGH KL', '23:ABKL 24-26'), ('Y', 206, 'ABC EFGH JKL', '28:ABEFGHKL 29-34 35:ABEFGHKL 36:KL 39:ABCJKL 40-48 49-52:ABEFGHKL')])
+AF('B77W', 'With La Première, 312 seats', 'b777', [('F', 4, AJ, '1'), ('J', 60, AJ, '3-6 9-12 14-20'), ('W', 44, AW, '21:DEGH 22-26'), ('Y', 204, AY, f'35-41 43-53 54-56:{A8}')])
+AF('B77W', '369 seats', 'b777', [('J', 48, AJ, '1-7 9-12 14'), ('W', 48, AW, '21-26'), ('Y', 273, AY, f'28-41 42:JKL 43:ABCJKL 44-53 54-56:{A8}')])
+AF('B77W', '472 seats', 'b777', [('J', 14, 'AC DEGH JL', '1,3:AEGL 2:CDHJ 4:CJ'), ('W', 28, 'AC DEGH JL', '5-7 8:DEGH'), ('Y', 430, AY, '10:ACJL 11-12 14-26 28-41 42-43:ABCJKL 44-53 54-56:ACDEGHJL')])
+AF('B772', '', 'b777', [('J', 28, 'A EF L', '1-7'), ('W', 32, 'AB EFGH KL', '10-12 14'), ('Y', 268, 'ABC EFGH JKL', '19-31 34:EFGH 35-45 46-48:ABEFGHKL')])
+A9 = 'ABC DEH JKL'
+AF('A359', '290 seats', 'a350', [('J', 48, AJ, '1-8 10-12 14'), ('W', 32, AW, '15-18'), ('Y', 210, A9, '22-28 29:ABDEHKL 30-44 45:ABDEH')], (29, 30))
+AF('A359', '292 seats', 'a350', [('J', 48, AJ, '1-8 10-12 14'), ('W', 32, AW, '15-18'), ('Y', 212, A9, '21-28 30-44 45:ABDEH')], (30,))
+AF('A359', '324 seats', 'a350', [('J', 34, 'AC DEGH JL', '1:CJ 2-8e:AEGL 3-9o:CDHJ'), ('W', 24, 'AC DEGH JL', '10-12'), ('Y', 266, A9, '16-29 30:ACDEHJL 31-44 45:ACDEHJL')], (30, 31))
+AF('B789', '', 'b787', [('J', 30, 'A DG K', '1:AK 2-8'), ('W', 21, 'AB DEG JK', '10-12'), ('Y', 228, 'ABC DEG HJK', '15-24 25:ABCHJK 30-43 44-45:DEG')], (30,))
+AF('A332', '', 'a330', [('J', 36, 'AC DH JL', '1-6'), ('W', 21, 'AC DEH JL', '19-21'), ('Y', 167, 'AC DEGH JL', '23-29 30:ACJL 31-39 40-44:ACDEHJL')], (31,))
+AF('BCS3', '', 'a220', [('S', 148, 'AC DEF', '1:DEF 2-12 14-31')], (14,), note='Business is at the front of this cabin with some seats kept empty. The curtain moves with how many people book it, so the row it starts and stops at changes by flight.')
+
+# ---------- KLM ----------
+KL = lambda t, v, page, c, ex=(), **k: add('KLM', t, v, c, page, ex, **k)
+KJ, KY, K9 = 'A DG K', 'ABC DEFG HJK', 'ABC DEG HJK'
+KL('A332', '', 'airbus-a330-200', [('J', 18, 'AB DG HJ', '1-3'), ('P', 36, 'AB DEFG HJ', '6-9 10:ABHJ'), ('Y', 210, 'AB DEFG HJ', '10:DEFG 11-12 14-24 30-38 39-42:ABDEGHJ 43:HJ')], (30,))
+KL('A333', '', 'airbus-a330-300', [('J', 30, 'AB DG HJ', '1-5'), ('P', 48, 'AB DEFG HJ', '10-12 14-16'), ('Y', 214, 'AB DEFG HJ', '17-28 30:DEFGHJ 31-41 42-44:ABDEGHJ 45:DEG')], (30,))
+KL('A359', '', 'airbus-a350', [('J', 34, KJ, '1-8 9:AK'), ('W', 26, 'AC DEFG HK', '10:AC 11-12 14'), ('P', 33, K9, f'17-19 20:{SY}'), ('Y', 238, K9, '20:DEG 21-30 31:DEG 40:BCDEGHJ 41-55')], (40, 41))
+KL('B77W', '', 'boeing-777-300er', [('J', 35, KJ, '1:ADG 2-9'), ('W', 24, 'AC DEFG HK', '11-12 14'), ('P', 56, KY, f'17-21 22:{SY}'), ('Y', 266, KY, f'30-43 50-51:{SY} 52-59 60-62:ABCDEGHJK 63:ACDEGHK')], (30, 50))
+KL('B789', '', 'boeing-787-9', [('J', 30, KJ, '1:AK 2-8'), ('W', 21, 'AC DEG HK', '11-12 14'), ('P', 48, K9, '17-21 22:DEG'), ('Y', 176, K9, f'22:{SY} 23-26 30-43 44:DEGHK 45:DEG')], (30,))
+KL('B78X', '', 'boeing-787-10', [('J', 38, KJ, '1-9 10:AK'), ('W', 28, 'AC DEG HK', '11-12 14-15'), ('P', 39, K9, '17-20 21:DEG'), ('Y', 213, K9, f'21:{SY} 22-26 27:{SY} 30-46 47:DEG')], (30,), pitch=dict(W='38', P='35', Y='31'))
+KL('A21N', '', 'airbus-a321neo', [('S', 227, S3, '1-12 14-28 29:ABCEF 30-39')], (18, 19, 29), note=CURTAIN)
+KL('B737', '', 'boeing-737-700', [('S', 142, S3, '1-10 11:BCDE 12 14-25')], (11, 12), note=CURTAIN)
+KL('B738', '', 'boeing-737-800', [('S', 186, S3, '1-12 14-32')], (15, 16), note=CURTAIN)
+KL('B739', '', 'boeing-737-900', [('S', 192, S3, '1-12 14-33')], (15, 16), counted=True, note=CURTAIN + ' KLM says this plane has up to 188 seats, but its map shows 192.')
+FRONT = 'Business is at the front of this cabin. The curtain moves with how many people book it, so the row it stops at changes by flight.'
+KL('E75L', '', 'embraer-175', [('S', 88, 'AC DF', '1-12 14-23')], note=FRONT)
+KL('E190', '', 'embraer-190', [('S', 100, 'AC DF', '1-12 14-26')], (11,), note=FRONT)
+KL('E295', '', 'embraer-195-e2', [('S', 136, 'AC DF', '1-12 14-35')], (15, 16), note=FRONT)
+
+# ---------- airlines that publish how many seats each cabin has, but no map I could read seat by seat ----------
+def counts(air, *lines):
+    """'type version|3 cabins as 48/56/28/100|page', cabins in the airline's own order, 0 for one the plane doesn't have."""
+    for line in lines:
+        typ, ver, seats, page, *more = [x.strip() for x in line.split('|')]
+        add(air, typ, ver, [(c, int(n)) for c, n in zip(AIR[air]['cab'], seats.split('/')) if int(n)], page, **(dict(note=more[0]) if more else {}))
+
+
+counts('VIR', 'A339|# seats|48/56/28/100|', 'A339|# seats|32/46/28/156|', 'A35K|With the Loft, # seats|44/56/36/199|', 'A35K|With the Booth, # seats|16/56/33/292|',
+       'B789||31/35/36/156|', 'A333||31/48/36/149|')
+counts('ASA', 'B39M||16/42/120|737-9-max', 'B739||16/42/120|737-900-er', 'B38M||16/36/109|737-8-max', 'B738||16/36/109|', 'B737||12/22/90|', 'B789||34/72/194|')
+add('ASA', 'E75L', '', [('F', 12, 'A CD', '1-4'), ('P', 16, F4, '6-9'), ('Y', 48, F4, '10-21')])
+LR3 = 'The Core count includes EvenMore seats, because JetBlue doesn’t give them separately here.'
+counts('JBU', 'A21N|With Mint, long range, # seats|24/24/90|a321-long-range', 'A21N|With Mint, # seats|16/42/102|a321-neo-with-mint', f'A21N|# seats|0/0/200|a321-neo|{LR3}',
+       f'BCS3||0/0/140|a220|{LR3}', f'A320|Restyled, # seats|0/0/162|a320-restyled|{LR3}', f'A320|Classic, # seats|0/0/150|a320-classic|{LR3}',
+       f'A321|# seats|0/0/200|a321-classic|{LR3}', f'A321|With Mint, # seats|16/0/143|a321-classic-with-mint|{LR3}')
+counts('QFA', 'B789||0/42/28/166|', 'A388||14/70/60/341|', 'A333|# seats|0/28/0/263|', 'A333|# seats|0/28/21/230|', 'A332|# seats|0/28/0/239|', 'A332|# seats|0/27/0/220|', 'A332|# seats|0/26/0/204|',
+       'B738|# seats|0/12/0/156|', 'B738|# seats|0/12/0/150|', 'B738|# seats|0/12/0/144|', 'A21N|# seats|0/20/0/180|', 'A21N|# seats|0/20/0/177|', 'BCS3||0/10/0/127|')
+counts('ANZ', 'B789|# seats|0/18/21/263|seat-map-boeing-787-9', 'B789|# seats|0/27/33/215|seat-map-boeing-787-9', 'B789|With Luxe, # seats|8/34/52/125|seat-map-boeing-787-9', 'B789|With Luxe, # seats|8/34/52/120|seat-map-boeing-787-9',
+       'B789|With Luxe, # seats|4/22/33/213|seat-map-boeing-787-9', 'B77W|# seats|0/44/54/244|seat-map-boeing-777-300er')
+add('ANZ', 'B77W', '294 seats, bought from Cathay Pacific', [('J', 59), ('W', 34), ('Y', 201)], 'seat-map-boeing-777-300er', note='Six of the 59 were built as First.')
+add('ANZ', 'B77W', '368 seats, bought from Cathay Pacific', [('J', 40), ('W', 32), ('Y', 296)], 'seat-map-boeing-777-300er')
+CX3, CXB = 'airbus-a330/a330.html', 'boeing-777/300.html'
+counts('CPA', 'A21N|# seats|0/12/0/183|airbus-a320/a321neo.html', 'A21N|# seats|0/12/0/190|airbus-a320/a321neo.html', *(f'A333|# seats|{c}|{CX3}' for c in ('0/39/21/191', '0/39/0/223', '0/28/0/265', '0/24/0/293', '0/42/0/265', '0/50/0/230')),
+       'A359||0/38/28/214|airbus-a350/900.html', 'A35K||0/46/32/256|airbus-a350/1000.html', f'B77W|With First, # seats|6/53/34/201|{CXB}', f'B77W|With Aria Suites, # seats|0/45/48/268|{CXB}', f'B77W|# seats|0/40/32/296|{CXB}', f'B773||0/42/0/396|{CXB}')
+counts('KAL', 'B77W|# seats|0/40/40/248|', 'B77W|# seats|8/56/0/227|', 'B77W|# seats|8/42/0/227|', 'B78X||0/36/0/289|', 'B789||0/24/0/254|', 'A388||12/94/0/301|', 'B748||6/48/0/314|', 'A359||0/28/0/283|', 'A21N||0/8/0/174|')
+counts('ETH', 'B77L||28/287|', 'B77W||28/365|', 'B789||30/285|', 'B788||30/246|', 'A359|# seats|30/325|', 'A359|# seats|30/313|', 'A35K||46/395|', 'B738||16/138|', 'B38M||16/144|')
+
+# I didn't read these pages themselves, because many refuse scripts. The numbers are what a search of the airline's own site showed on December 29.
+# Each total is only kept because the government's records show the airline flying that many seats: abroad.py stops if one doesn't.
+# Others these airlines list, but no US record has: JAL's 203-seat 787-9, EVA's 353-seat 777 and 304-seat 787-9, Philippine's 393-seat 777, Qatar's 395-seat A350.
+LEFT_OUT = 'JAL-B789-1 JAL-B789-2 EVA-B77W-1 EVA-B77W-2 EVA-B789-1 PAL-B77W-1 QTR-A35K-1'.split()
+
+
+def via(air, *lines):
+    start = len(OUT)
+    counts(air, *lines)
+    for y in OUT[start:]:
+        y['via'] = 1
+        if y['id'] in LEFT_OUT:
+            y['more'] = 1
+
+
+via('ACA', 'BCS3||0/12/0/125|us/en/aco/home/fly/onboard/fleet/a220.html')
+via('JAL', 'A35K||6/54/24/155|351.html', 'B77W||8/49/40/147|773.html', 'B789|# seats|0/44/35/116|789.html', 'B789|# seats|0/28/21/190|789.html')
+via('EVA', *(f'B77W|# seats|{c}|our-fleets/passenger-airplanes/777-300ER/' for c in ('38/64/221', '39/56/238')), 'B789||26/28/224|our-fleets/passenger-airplanes/787-9/', 'B78X||34/0/308|our-fleets/passenger-airplanes/787-10/')
+via('CAL', 'A359||32/31/243|about-china-airlines/media/news/20241209.html')
+via('SJX', 'A359||4/26/36/240|', 'A35K||4/40/36/270|')
+via('PAL', 'A35K||0/42/24/316|inflight-experience/a350-1000-in-the-philippines.html', 'A359||0/30/24/241|inflight-experience/airfleet.html', 'B77W||0/42/0/328|inflight-experience/airfleet.html')
+via('QTR', 'A359||0/36/0/247|en/fleet/airbus-a350.html', 'A35K||0/46/0/281|en/fleet/airbus-a350.html', 'B77W||0/42/0/312|en-us/fleet/boeing-777.html', 'B789||0/30/0/281|en/fleet/boeing-787.html')
+via('AIC', 'B77W|Older cabin, # seats|4/35/0/303|content/dam/air-india/newsroom/press-kits/pdfs/Air-India-Fact-Sheet.pdf', 'B77W|Newer cabin, # seats|8/40/0/280|in/en/newsroom/press-release/Air-India-begins-deploying-B777-300ER-with-upgraded-cabin-interiors-on-flights-to-Melbourne-from-1-July.html',
+    'A359||0/28/24/264|in/en/experience/airindia-fleet/airbus-a350-900/features.html')
+via('EIN', 'A21N||16/168|airbus-a321neoLR/')
+via('ETD', 'B789||0/32/0/271|')
+via('THY', 'B789||0/30/0/270|')
+via('SWR', 'B77W||8/62/24/226|', 'A359||3/45/38/156|')
+via('AUA', 'B772||0/32/40/258|', 'B763||0/24/30/157|', 'B789||0/26/21/247|')
+via('SAS', 'A359||40/32/228|', 'A21N||22/12/123|')
+via('LOT', 'B788||0/18/21/213|boeing-787-8-dreamliner', 'B789||0/24/21/249|boeing-787-9-dreamliner')
+via('ITY', 'A339||0/30/24/237|', 'A359||0/33/24/262|')
+via('IBE', 'A21N||0/14/0/168|', 'A332||0/19/0/269|', 'A333||0/29/21/242|', 'A359|# seats|0/31/24/293|', 'A359|# seats|0/31/28/293|')
+via('ICE', 'A21N||22/165|airbus-a321lr/')
+via('CMP', 'B39M|# seats|16/150|', 'B39M|# seats|12/162|', 'B38M||16/150|', 'B738|# seats|16/144|', 'B738|# seats|16/150|', 'B737||12/114|')
+# checked against the government's list of US planes instead, by tail number
+via('FFT', 'A20N||186|', 'A21N||240|', 'A321||230|')
+via('AAY', 'A319||156|', 'A320|# seats|177|', 'A320|# seats|180|', 'A320|# seats|186|', 'B38M|737-8200|190|')
+
+for y in OUT[OLDER:]:
+    y['read'] = '2026-12-29'
 
 # ---------- checks across the whole set ----------
 assert len({y['id'] for y in OUT}) == len(OUT)

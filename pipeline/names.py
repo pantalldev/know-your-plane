@@ -16,11 +16,16 @@ PAL PR Philippine Airlines|PGT PC Pegasus|PIA PK Pakistan International|QFA QF Q
 SAS SK SAS|SCX SY Sun Country|SIA SQ Singapore Airlines|SVA SV Saudia|SWA WN Southwest|SWR LX Swiss|TAP TP TAP Air Portugal|TAR TU Tunisair|TGW TR Scoot|THA TG Thai Airways
 THY TK Turkish Airlines|TRA HV Transavia|TSC TS Air Transat|TVF TO Transavia France|UAE EK Emirates|UAL UA United|VIR VS Virgin Atlantic|VIV VB Viva|VLG VY Vueling|VOE V7 Volotea
 VOI Y4 Volaris|VOZ VA Virgin Australia|WIF WF Widerøe|WJA WS WestJet|WZZ W6 Wizz Air|EJU EC easyJet Europe|EZS DS easyJet Switzerland|TAM JJ LATAM Brasil
-SKW OO SkyWest|RPA YX Republic|ENY MQ Envoy|JIA OH PSA|EDV 9E Endeavor|QXE QX Horizon|PDT PT Piedmont|GJS G7 GoJet|JZA QK Jazz|APJ MM Peach|SKY BC Skymark|AKJ QP Akasa Air|TOM BY TUI|VJC VJ VietJet'''
-# second callsigns these airlines use for planes painted, sold and seated as their own
-ALIAS = {'SHT': 'BAW', 'CFE': 'BAW', 'RUK': 'RYR', 'AKX': 'ANA'}
+SKW OO SkyWest|RPA YX Republic|ENY MQ Envoy|JIA OH PSA|EDV 9E Endeavor|QXE QX Horizon|PDT PT Piedmont|GJS G7 GoJet|JZA QK Jazz|APJ MM Peach|SKY BC Skymark|AKJ QP Akasa Air|TOM BY TUI|VJC VJ VietJet
+DWI DM Arajet|POE PD Porter|SJX JX Starlux|TZP ZG Zipair|APZ YP Air Premia|BWA BW Caribbean Airlines|OCN 4Y Discover|FJI FJ Fiji Airways|FBU BF French bee|NBT N0 Norse Atlantic|DJT B0 La Compagnie|THT TN Air Tahiti Nui|JNA LJ Jin Air
+JJA 7C Jeju Air|CAY KX Cayman Airways|RZO S4 Azores Airlines|SKU H2 Sky Airline|MXY MX Breeze|FLE F8 Flair|LVL LL Level|EDW WK Edelweiss|CSC 3U Sichuan Airlines|UZB HY Uzbekistan Airways|ASL JU Air Serbia|NOS NO Neos|BMA 2T BermudAir
+ASH YV Mesa|UCA C5 CommuteAir'''
+# second callsigns these airlines use for planes painted, sold and seated as their own, then regional partners that fly for only one airline
+ALIAS = {'SHT': 'BAW', 'CFE': 'BAW', 'RUK': 'RYR', 'AKX': 'ANA', 'ENY': 'AAL', 'JIA': 'AAL', 'PDT': 'AAL', 'EDV': 'DAL', 'QXE': 'ASA', 'GJS': 'UAL', 'UCA': 'UAL', 'ASH': 'UAL', 'JZA': 'ACA', 'TAM': 'LAN'}
+# the government files a few under old or invented codes, and some brands under one code per country
+FILED = {'P3': 'POE', '4C': 'LAN', 'XL': 'LAN', 'LP': 'LAN', 'TA': 'AVA', 'LR': 'AVA', '2K': 'AVA', 'N3': 'VOI', 'Q6': 'VOI', 'Z0': 'NBT', '07Q': 'FLE', 'H8': 'SKU', '5D': 'AMX', '8R': 'EDW', 'NOS': 'NOS', 'HA': 'ASA'}
 TYPES = '''
-A19N Airbus A319neo|A20N Airbus A320neo|A21N Airbus A321neo|A306 Airbus A300|A310 Airbus A310|A318 Airbus A318|A319 Airbus A319|A320 Airbus A320|A321 Airbus A321|A332 Airbus A330-200|A333 Airbus A330-300
+A19N Airbus A319neo|A20N Airbus A320neo|A21N Airbus A321neo|A306 Airbus A300|A310 Airbus A310|A318 Airbus A318|A319 Airbus A319|A320 Airbus A320|A321 Airbus A321|A330 Airbus A330|A332 Airbus A330-200|A333 Airbus A330-300
 A337 Airbus Beluga|A338 Airbus A330-800|A339 Airbus A330-900|A342 Airbus A340-200|A343 Airbus A340-300|A345 Airbus A340-500|A346 Airbus A340-600|A359 Airbus A350-900|A35K Airbus A350-1000|A388 Airbus A380|BCS1 Airbus A220-100|BCS3 Airbus A220-300
 B37M Boeing 737 MAX 7|B38M Boeing 737 MAX 8|B39M Boeing 737 MAX 9|B3XM Boeing 737 MAX 10|B712 Boeing 717|B733 Boeing 737-300|B734 Boeing 737-400|B735 Boeing 737-500|B736 Boeing 737-600|B737 Boeing 737-700|B738 Boeing 737-800|B739 Boeing 737-900
 B744 Boeing 747-400|B748 Boeing 747-8|B752 Boeing 757-200|B753 Boeing 757-300|B762 Boeing 767-200|B763 Boeing 767-300|B764 Boeing 767-400|B772 Boeing 777-200|B77L Boeing 777-200LR|B773 Boeing 777-300|B77W Boeing 777-300ER|B778 Boeing 777-8|B779 Boeing 777-9
@@ -29,6 +34,14 @@ CRJ2 Bombardier CRJ200|CRJ7 Bombardier CRJ700|CRJ9 Bombardier CRJ900|CRJX Bombar
 MD11 McDonnell Douglas MD-11|MD82 McDonnell Douglas MD-82|MD83 McDonnell Douglas MD-83|MD88 McDonnell Douglas MD-88|C919 Comac C919|AJ27 Comac C909|SU95 Sukhoi Superjet|F100 Fokker 100|SF34 Saab 340|C208 Cessna Caravan|B190 Beechcraft 1900'''
 table = lambda s, n: [x.split(' ', n) for x in s.replace('\n', '|').split('|') if x]
 
+
+
+def filed():
+    """{the government's airline code: our airline}"""
+    air = {b: ALIAS.get(a, a) for a, b, _ in table(AIRLINES, 2)}
+    return {**air, **FILED}
+
+
 def main():
     air = {a: [b, c] for a, b, c in table(AIRLINES, 2)}
     assert len({v[0] for v in air.values()}) == len(air), 'two airlines share a ticket code'
@@ -36,9 +49,9 @@ def main():
     (DATA / 'names.json').write_text(json.dumps(names, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
     print(len(air), 'airlines,', len(names['types']), 'plane types')
 
-    us, tails = {'DL': 'DAL', 'UA': 'UAL', 'AA': 'AAL', 'WN': 'SWA'}, {}
+    us, tails = filed(), {}
     for r in inventory(2025):
-        if r['CARRIER'] in us and r['NUMBER_OF_SEATS']:
+        if r['CARRIER'] in us and float(r['NUMBER_OF_SEATS'] or 0):
             tails[tail(r['TAIL_NUMBER'])] = [int(float(r['NUMBER_OF_SEATS'])), r['MANUFACTURE_YEAR'], us[r['CARRIER']]]
     (DATA / 'tails.json').write_text(json.dumps(tails, separators=(',', ':')))
     print(len(tails), 'US planes with seat counts')

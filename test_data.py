@@ -65,7 +65,17 @@ class Abroad(unittest.TestCase):
     def test_no_version_is_named_when_seats_cannot_tell(self):
         self.assertEqual(split(self.UA, ['B739'], 179, 5), [('B739', '', 5)])
         self.assertEqual(split(self.UA + [('B763', 'c', 230)], ['B763'], 185, 5), [('B763', '', 5)])
-        self.assertEqual(split(self.UA, ['A388'], 480, 5), [('', '', 5)])
+
+    def test_plane_with_no_layout_keeps_its_type(self):
+        self.assertEqual(split(self.UA, ['A388'], 480, 5), [('A388', '', 5)])
+        self.assertEqual(split([], ['A332', 'A333'], 285, 5, name='A330'), [('A330', '', 5)])
+
+    def test_an_only_version_of_the_wrong_size_is_not_named_if_there_may_be_others(self):
+        self.assertEqual(split([('A359', 'a', 331, True)], ['A359'], 290, 5), [('A359', '', 5)])
+        self.assertEqual(split([('B77W', 'a', 264, False)], ['B77W'], 244, 5), [('B77W', 'a', 5)])      # Singapore files fewer seats than it has
+
+    def test_plane_type_the_seats_rule_out_is_moved_even_without_that_type(self):
+        self.assertEqual(split([('A21N', 'a', 184)], ['A332'], 184, 5, (224, 291)), [('A21N', 'a', 5)])
 
     def test_wrongly_filed_plane_is_moved(self):
         self.assertEqual(split(self.UA, ['B763'], 318, 5), [('B78X', 'z', 5)])
@@ -79,7 +89,8 @@ class Files(unittest.TestCase):
                 self.assertTrue(a in r['cities'] and b in r['cities'] and (a in r['lands'] or b in r['lands'] or a not in r['routes'] or b not in r['routes']), (a, b))
                 for air, month, cabins in l:
                     self.assertTrue(cabins[0][0] and 1 <= month <= 12)
-                    for kind, layout, n in cabins:
+                    for kind, layout, n, *seats in cabins:
+                        self.assertTrue(not seats or not layout and (not kind or kind in live.TYPES) and seats[0] > 15, (a, b, air, kind, seats))
                         self.assertTrue(n > 0 and (not layout or ids[layout] == (air, kind)), (a, b, layout))
 
     def test_routes_use_known_layouts_and_cities(self):
@@ -90,8 +101,20 @@ class Files(unittest.TestCase):
                 self.assertTrue(a in r['cities'] and b in r['cities'], (a, b))
                 for air, at, n, cabins in trips:
                     self.assertTrue(0 <= at < 1440 and sum(c[2] for c in cabins) >= 4, (a, b, at))
-                    for kind, layout, _ in cabins:
+                    for kind, layout, _, *seats in cabins:
+                        self.assertTrue(not seats or not layout, (a, b, at))
                         self.assertTrue(not layout or ids[layout] == (air, kind), (a, b, layout))
+
+    def test_every_major_airline_is_there(self):
+        r = json.loads(live.ROUTES)
+        seen = {l[0] for part in (r['routes'], r['abroad']['routes']) for to in part.values() for rows in to.values() for l in rows}
+        want = set('DAL UAL AAL SWA ASA JBU FFT AAY SCX MXY SKW RPA ACA WJA POE AMX VOI VIV AVA CMP LAN GLO AZU ARG BAW VIR EIN AFR KLM DLH SWR AUA BEL SAS FIN ICE LOT IBE AEA TAP ITY THY '
+                   'UAE QTR ETD SVA RJA ELY MSR ETH RAM KAC AIC SIA CPA EVA CAL SJX JAL ANA TZP KAL AAR APZ PAL CCA CES CHH QFA ANZ FJI'.split())
+        self.assertLessEqual(want, seen)
+        self.assertLessEqual(seen, set(live.AIRLINES))
+
+    def test_a_day_of_looks_fits_the_free_requests(self):
+        self.assertLessEqual(24 * 3600 // live.FRESH * len(live.KINDS) + live.KEEP, 500)
 
     def test_page_builds_with_all_its_data(self):
         p = live.page().decode()

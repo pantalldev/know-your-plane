@@ -153,7 +153,7 @@ class Feed:
 
     def route(self, flight):
         got = self.routes.get(flight)
-        if got and time.time() - got[0] < 86400:
+        if got and time.time() - got[0] < 7 * 86400:
             return got[1]
         try:
             r = self.get(f'https://vrs-standing-data.adsb.lol/routes/{flight[:2]}/{flight}.json')['_airports']
@@ -190,7 +190,7 @@ def add_route(x, route):
 
 
 def info(tail, kind, air):
-    """[tail, name, seats, year built, type code, airline]. The government list only covers four US airlines."""
+    """[tail, name, seats, year built, type code, airline]. The government list only covers US airlines."""
     seats, year, owner = TAILS.get(tail, (0, '', ''))
     return [tail, TYPES.get(kind, kind), seats if owner == air else 0, year if owner == air else '', kind, air]
 

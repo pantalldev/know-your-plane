@@ -19,8 +19,10 @@ STEPS = (0, 50, 75, 95) # how steady a departure is: the share flown by its most
 
 
 def load(month):
-    """Rows of (airline, from, to, minutes after midnight, (type, layout), flight number), other airlines on each route, city names."""
+    """Rows of (airline, from, to, minutes after midnight, (type, layout) or (type, '', seats) if the airline's plane isn't in layouts.json, flight number), other airlines on each route, city names."""
     of, known, rows, others, cities = layouts(), {}, [], collections.Counter(), {}
+    read = lambda n: json.loads((DATA / n).read_text(encoding='utf-8'))
+    drawn, tails = {(y['air'], y['type']) for y in read('layouts.json')['all']}, read('tails.json')
     for r in flights(month):
         if r['Cancelled'][:1] != '0':
             continue
@@ -32,6 +34,8 @@ def load(month):
             t = tail(r['Tail_Number'])
             if (air, t) not in known:
                 known[air, t] = of(air, t)
+                if (air, known[air, t][0]) not in drawn and t in tails:
+                    known[air, t] += (tails[t][0],)
             if known[air, t][0]:
                 at = r['CRSDepTime'].zfill(4)
                 rows.append((air, a, b, int(at[:2]) % 24 * 60 + int(at[2:]), known[air, t], r['Flight_Number_Reporting_Airline']))
@@ -52,7 +56,7 @@ def departures(rows):
         kept = [g for g in groups if len(g) >= FEW]
         if kept:
             top = lambda g, i: collections.Counter(x[i] for x in g).most_common(1)[0][0]
-            out[trip] = [(top(g, 0), top(g, 2), [[*c, n] for c, n in collections.Counter(x[1] for x in g).most_common()]) for g in kept]
+            out[trip] = [(top(g, 0), top(g, 2), [[*c[:2], n, *c[2:]] for c, n in collections.Counter(x[1] for x in g).most_common()]) for g in kept]
     return out
 
 
@@ -67,10 +71,10 @@ def test(before, after):
             continue
         share = 100 * near[2][0][2] / sum(x[2] for x in near[2])
         h = hits[air, bisect.bisect(STEPS, share) - 1]
-        h[0] += tuple(near[2][0][:2]) == cabin
+        h[0] += (*near[2][0][:2], *near[2][0][3:]) == cabin
         h[1] += 1
     out = {}
-    for air in US.values():
+    for air in dict.fromkeys(US.values()):
         got = [hits[air, i] for i in range(len(STEPS))]
         right, n = sum(g[0] for g in got), sum(g[1] for g in got)
         out[air] = [round(100 * r / m) if m >= 200 else 0 for r, m in got]

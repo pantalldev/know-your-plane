@@ -1,13 +1,15 @@
 """Which plane usually flies each US flight number, from the newest two weeks of government records. Writes data/flights.json.
 
-A layout is named only where the plane's tail number settles it: Delta and American by seat count, Delta's 737-900ERs by
+A layout is named only where the plane's tail number settles it: the airlines in COUNTED by seat count, Delta's 737-900ERs by
 versions.json, and the few in ONLY. Otherwise only the plane type is kept.
 """
 import collections, json
 
 from common import DATA, MONTHS, aircraft, flights, tail
 
-US = {'DL': 'DAL', 'UA': 'UAL', 'AA': 'AAL', 'WN': 'SWA'}
+# Envoy and PSA only fly for American. SkyWest and Republic fly for several airlines, and these records don't say which.
+US = {'DL': 'DAL', 'UA': 'UAL', 'AA': 'AAL', 'WN': 'SWA', 'AS': 'ASA', 'B6': 'JBU', 'F9': 'FFT', 'G4': 'AAY', 'MQ': 'AAL', 'OH': 'AAL', 'OO': 'SKW', 'YX': 'RPA'}
+COUNTED = ('DAL', 'AAL', 'JBU', 'FFT', 'AAY')      # the government's seat counts match what these airlines publish
 DAYS = 14
 # Seat counts that don't equal a published layout but still leave only one it can be. Delta's six 148-seat A321neos aren't the 194-seat
 # version, and it publishes one other. United's 220s all joined before 2026, before its XLR and Coastliner. Its 267-seat 777s are the
@@ -28,7 +30,7 @@ def layouts():
             return kind, versions[t]['now']
         if (air, kind, tails.get(t, (0,))[0]) in ONLY:
             return kind, ONLY[air, kind, tails[t][0]]
-        fits = drawn[air, kind] if len(drawn[air, kind]) == 1 else [y for y in drawn[air, kind] if air in ('DAL', 'AAL') and y[1] == tails.get(t, (0,))[0]]
+        fits = drawn[air, kind] if len(drawn[air, kind]) == 1 else [y for y in drawn[air, kind] if air in COUNTED and y[1] == tails.get(t, (0,))[0]]
         return kind, fits[0][0] if len(fits) == 1 else ''
     return of
 
