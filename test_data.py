@@ -4,6 +4,8 @@ from pathlib import Path
 
 import live
 
+ROOT = Path(__file__).resolve().parent
+
 sys.path.insert(0, str(Path(__file__).parent / 'pipeline'))
 from versions import judge
 
@@ -36,8 +38,21 @@ class Rebuilt(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_page_builds_with_all_its_data(self):
         p = live.page().decode()
-        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/', '/*WORLD*/'):
+        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/', '/*WORLD*/', '/*PHOTOS*/'):
             self.assertNotIn(hole, p)
+
+    def test_every_photo_fits_its_cabin_and_is_credited(self):
+        photos, layouts, seen = live.read('photos.json'), {y['id']: y for y in live.LAYOUTS['all']}, set()
+        self.assertEqual({p['file'] for p in photos}, {f.name for f in (ROOT / 'photos').iterdir() if f.suffix == '.jpg'})
+        for p in photos:
+            with self.subTest(p['file']):
+                self.assertTrue(p['same'] and p['by'] and p['date'] and p['page'].startswith('https://commons.wikimedia.org/'))
+                self.assertRegex(p['lic'], r'^(CC0|CC BY(-SA)? \d|Public domain)')
+                self.assertEqual(len({layouts[i]['air'] for i in p['same'] + p['near']}), 1)
+                for i in p['same'] + p['near']:
+                    self.assertIn(p['cab'], [c for c, _ in layouts[i]['seats']])
+                    self.assertNotIn((i, p['cab']), seen, 'two photos for one cabin')
+                    seen.add((i, p['cab']))
 
     def test_every_version_has_a_layout(self):
         self.assertLessEqual({v['now'] for v in live.VERSIONS.values()}, {y['id'] for y in live.LAYOUTS['all']})

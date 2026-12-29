@@ -2,7 +2,7 @@
 
 See the inside of the plane you'll be on, seat by seat, anywhere in the world. Type a flight in the air, tap a plane on the map, or pick your airport if you haven't left yet.
 
-![A British Airways 777 on its way to Los Angeles, with its cabin](docs/live.jpg)
+![An Emirates A380 on its way from Los Angeles to Dubai, with a photo of its business seats](docs/live.jpg)
 
 It finds flights on any airline. Cabins are drawn for nine: Delta, United, Southwest, British Airways, Ryanair, Lufthansa, Emirates, Singapore Airlines and ANA. American gets seat counts only, because I couldn't find a seat map on its site to check against.
 
@@ -15,6 +15,10 @@ Then open http://127.0.0.1:8790. It needs Python 3 and nothing else: no packages
 ## The cabins
 
 There are 120 layouts, 29,786 seats in all. Every seat is typed in from the airline's own seat map in [`pipeline/layouts.py`](pipeline/layouts.py), including the rows with a missing window seat, the two-deck planes and the business cabins where the seats zigzag. For 94 of them, every cabin has to add up to the number the airline publishes or the build stops. British Airways and Emirates don't publish numbers that can be checked this way, so theirs are counted from the map, and the page says so.
+
+## The photos
+
+46 photos show the real seats, one for each cabin where I found one that fits. They come from [Wikimedia Commons](https://commons.wikimedia.org), and [`pipeline/photos.py`](pipeline/photos.py) lists which photo goes with which layout. If a photo is from a different plane with the same kind of seat, the page names that plane and says yours may look different. Cabins with no good match have no photo. That's 19 of the 120 drawn layouts, including all of Southwest's and most of ANA's planes inside Japan.
 
 ## The hard part: planes with the same name
 
@@ -68,12 +72,14 @@ This assumes the plane type doesn't change and every arrival was seen. It's only
 
 ## What's here
 
-- `live.py`: the watcher and the web server. `page.html` is the page. `python3 live.py --snapshot out.html` saves the world as last seen into one file that needs no server.
+- `live.py`: the watcher and the web server. `page.html` is the page. `python3 live.py --snapshot out.html` saves the world as last seen and the photos so that they need no server.
 - `pipeline/`: downloads the public data and builds everything in `data/`. Run `fetch.py` first, from inside that folder, then the others.
 - `test_live.py`, `test_data.py`: run with `python3 -m unittest`.
 
 ## Sources
 
 Seat maps: each airline's own site, read December 27 and 28, 2026, and linked under every cabin. US flights and inventories: [US Bureau of Transportation Statistics](https://www.transtats.bts.gov). Live positions and routes: [adsb.lol](https://www.adsb.lol), under the ODbL. Plane types: [tar1090-db](https://github.com/wiedehopf/tar1090-db). Airports: [OurAirports](https://ourairports.com/data/). The world map is a dot for each of its 49,376 airfields. US map: [us-atlas](https://github.com/topojson/us-atlas).
+
+Photos: each one is credited under the picture and in [`data/photos.json`](data/photos.json), and keeps its own license. They were resized.
 
 A personal project, not affiliated with any airline.

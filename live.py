@@ -6,7 +6,7 @@ Run:  python3 live.py                       then open http://127.0.0.1:8790
 Positions come from adsb.lol (free without an account: 500 requests a day, about 10 a minute).
 Routes come from the public per-flight files at vrs-standing-data.adsb.lol.
 """
-import json, math, re, sqlite3, ssl, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import json, math, re, shutil, sqlite3, ssl, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,6 +24,7 @@ read = lambda n: json.loads((HERE / 'data' / n).read_text(encoding='utf-8'))
 WORLD, TAILS, VERSIONS, LAYOUTS = read('world.json'), read('tails.json'), read('versions.json'), read('layouts.json')
 AIRLINES, TYPES, ALIAS = WORLD['airlines'], WORLD['types'], WORLD['alias']
 PORTS = {p[0]: {'code': p[0], 'city': p[1], 'name': p[2], 'lat': p[3], 'lon': p[4], 'country': p[5]} for p in WORLD['airports']}
+PHOTOS = {p['file'] for p in read('photos.json')}
 DRAWN = {(y['air'], y['type']) for y in LAYOUTS['all']}
 COMMON = 'B738 A21N B739 A320 B77W B789 A321 B38M B39M B772 A359 A388 A319 A20N B78X A333 B788 B752 B763 A35K'.split()
 flown_by = lambda callsign: ALIAS.get(callsign[:3], callsign[:3])
@@ -402,13 +403,13 @@ class App:
 def page():
     j = lambda n: (HERE / 'data' / n).read_text(encoding='utf-8').replace('</', '<\\/')
     out = (HERE / 'page.html').read_text(encoding='utf-8')
-    for hole, name in (('DATA', 'sept17'), ('LAYOUTS', 'layouts'), ('VERSIONS', 'versions'), ('WORLD', 'world')):
+    for hole, name in (('DATA', 'sept17'), ('LAYOUTS', 'layouts'), ('VERSIONS', 'versions'), ('WORLD', 'world'), ('PHOTOS', 'photos')):
         out = out.replace(f'/*{hole}*/', j(name + '.json'))
     return out.encode()
 
 
 def snapshot(app, out):
-    """Write the page as one file that needs no server: the world as last seen, with each plane's route already looked up."""
+    """Write the page and its photos so that they need no server: the world as last seen, with each plane's route already looked up."""
     planes = [p for k in KINDS for p in app.world['kinds'].get(k, []) if not p[6]]
     with ThreadPoolExecutor(8) as ex:
         routes = list(ex.map(lambda p: app.feed.route(p[2]), planes))
@@ -420,6 +421,7 @@ def snapshot(app, out):
     head = '<title>Know your plane</title><meta name="description" content="See inside the plane, seat by seat: ten airlines and every plane they had in the air at one moment."><link rel="icon" href="/favicon.svg">'
     html = page().decode().replace('/*SNAP*/null', json.dumps({'at': app.world['at'], 'planes': full}, separators=(',', ':')).replace('</', '<\\/')).replace('<title>Know your plane</title>', head)
     Path(out).write_text(html, encoding='utf-8')
+    shutil.copytree(HERE / 'photos', Path(out).parent / 'photos', dirs_exist_ok=True)
     print(f"{len(full)} planes, {sum(bool(p[7]) for p in full)} with a route, {len(html) // 1024} KB")
 
 
@@ -434,6 +436,8 @@ def handler(app):
             url = urllib.parse.urlsplit(self.path)
             if url.path == '/':
                 return self.send(200, page(), 'text/html; charset=utf-8')
+            if url.path.startswith('/photos/') and url.path[8:] in PHOTOS:      # only names on the list, so no other file can be asked for
+                return self.send(200, (HERE / 'photos' / url.path[8:]).read_bytes(), 'image/jpeg')
             if url.path == '/api/live':
                 return self.send(200, json.dumps(app.view()).encode())
             if url.path == '/api/world':
