@@ -1,10 +1,12 @@
 # Know your plane
 
-See the inside of the plane you'll be on, seat by seat, anywhere in the world. Type a flight in the air, tap a plane on the map, or pick your airport if you haven't left yet.
+For people booking flights. Pick a route and a time, and see which seats have usually flown it, because airlines sell very different cabins under the same plane name.
 
-![An Emirates A380 on its way from Los Angeles to Dubai, with a photo of its business seats](docs/live.jpg)
+![Atlanta to Los Angeles: six Delta departures, the cabin each one usually has, and how often](docs/live.jpg)
 
-It finds flights on any airline. Cabins are drawn for nine: Delta, United, Southwest, British Airways, Ryanair, Lufthansa, Emirates, Singapore Airlines and ANA. American gets seat counts only, because I couldn't find a seat map on its site to check against.
+Delta's 7:00 am from Atlanta to Los Angeles and its 8:15 are both sold as an A321neo. The 7:00 usually has 20 seats in First. The 8:15 had 44 on 30 of 31 days.
+
+Cabins are drawn for nine: Delta, United, Southwest, British Airways, Ryanair, Lufthansa, Emirates, Singapore Airlines and ANA. American gets seat counts only, because I couldn't find a seat map on its site to check against.
 
 ## Run it
 
@@ -30,7 +32,7 @@ An airline can fly several cabins under one plane name, and most don't say which
 | The government's seat counts by tail number, where the versions have different totals | Delta and American |
 | Where the flight goes | ANA, which keeps separate planes for flights inside Japan, and British Airways at Gatwick |
 
-Otherwise it shows every version it could be and says it can't tell. The government's list isn't used for United, because its numbers don't match the ones United publishes.
+Otherwise it shows every version it could be and says it can't tell. The government's numbers for United don't match the ones United publishes, so they're only used for two groups that can't be anything else. Those, and Delta's six 148-seat A321neos, are listed with the reasons in `ONLY` in [`pipeline/flights.py`](pipeline/flights.py).
 
 Delta's 737-900ER is the interesting one. Two of its three layouts have 180 seats, so a seat count can't tell them apart. 130 of the 163 planes were bought new and share the main layout. The other 33 were bought used, with one of two older layouts, and are being rebuilt to match. Delta said the ones still waiting [would stay on short flights from Atlanta](https://eyeoftheflyer.com/2022/09/27/new-delta-737-900er-seatmaps-features/). So a rebuild leaves a mark in the public flight records: a plane flies only from Atlanta, disappears for weeks, then comes back flying all over the country.
 
@@ -45,40 +47,72 @@ Delta's 737-900ER is the interesting one. Two of its three layouts have 180 seat
 
 The yearly government inventories can check this for 21 of the 33, because those went from 173 seats to 180. They agree on all 21. It's still an inference: no public record says "rebuilt."
 
-## Finding a flight
+## Which seats fly this route at this time?
 
-- **Ticket numbers aren't radio codes.** BA283 might be flying as BAW7D. When a number isn't on the feed, `live.py` looks for the airline's planes flying the same trip under another code and offers those.
-- **500 lookups a day, about ten a minute.** One request per plane type covers the whole world, so the map fills in over about five minutes and refreshes once an hour. That leaves room for searches.
-- **Stale routes.** The free route list is sometimes out of date. If a route doesn't fit where the plane is heading, the page leaves it out and says so.
+[`pipeline/routes.py`](pipeline/routes.py) reads every flight by Delta, American, United and Southwest in the newest month of government records. It groups each airline's flights on a route by scheduled departure time and counts which cabin flew each one. The page shows the count, like 23 of 30, and the other cabins that turned up.
 
-## Before takeoff
+To see if last month says anything about next month, I built the same history from September 2026 and checked it against every October flight. This is how often the exact cabin was right, by how steady the departure had been:
 
-A parked plane sends no signal. Pick an airport and `live.py` checks the area every four minutes, remembering which planes landed and haven't left. [`pipeline/backtest.py`](pipeline/backtest.py) replays 1,147 real Delta departures from Charleston, August to October 2026, given the plane type on the booking:
+| Most common cabin flew | Delta | American | United | Southwest |
+|---|---|---|---|---|
+| 95% or more | 84% | 83% | 87% | 55% |
+| 75 to 95% | 66% | 76% | 68% | 41% |
+| 50 to 75% | 49% | 58% | 39% | 38% |
+| Under 50% | 34% | 35% | 30% | 36% |
+| All of them | 75% | 76% | 56% | 43% |
 
-| Before departure | Only one possible plane | It was the right one | Longest-waiting plane was right (all flights) |
-|---|---|---|---|
-| 2 hours | 39% | 94% | 50% |
-| 1 hour | 68% | 99.7% | 77% |
-| 30 minutes | 72% | 99.9% | 80% |
+October flights with no September history within an hour are left out: 4% for Delta, 3% for United, 10% for American and 22% for Southwest. Where United's version isn't known, only the plane type is checked. From two months back, an earlier version of this test was about 7 points worse for the first three airlines. Southwest swaps its three planes freely, so its history says little.
 
-This assumes the plane type doesn't change and every arrival was seen. It's only been tested at Charleston. A big hub has many more planes waiting, so expect a list there, not an answer.
+## Flights abroad
+
+Those records stop at the border. For routes between the US and another country, [`pipeline/abroad.py`](pipeline/abroad.py) uses the government's monthly T-100 records, which foreign airlines have to file too. They have no departure times and no tail numbers, only flights and seats for each airline, route and plane type.
+
+The seats turn out to be enough. Divide seats by flights and the average usually lands on a layout the airline publishes. United's 767-300s average 167 or 203 seats, and those are its two versions. When a plane has two versions at least 10 seats apart and the average falls between them, it's split as a mix of both. When several versions have the same or nearly the same total, the page doesn't pick one. That settles the exact version on 83% of these flights, in the newest month each route was flown.
+
+Taking each route's most common cabin one month and checking it against the next, from January to September 2026:
+
+| American | ANA | British Airways | Delta | Emirates | Lufthansa | Singapore | Southwest | United |
+|---|---|---|---|---|---|---|---|---|
+| 77% | 89% | 58% | 81% | 76% | 70% | 76% | 67% | 78% |
+
+That test reads versions from seat averages on both sides, so it can't catch a mistake in that step. As a separate check on plane types, I compared September's records with 377 flights the app saw in the air in late December 2026. The most common plane was right on 65%, and the plane was somewhere in the route's list on 81%.
+
+## If you already have a flight number
+
+A parked plane sends no signal, so the page uses the best of these that it has:
+
+1. **In the air now.** The exact plane.
+2. **Seen before.** While `live.py` runs, it looks at every plane in the air every three hours and remembers which one flew each flight for three weeks.
+3. **Government records.** [`pipeline/flights.py`](pipeline/flights.py) counts which planes flew each US flight in the newest two weeks of records, which are about two months old.
+4. **The route.** If the flight number is new, whatever the airline last flew between those two cities.
+
+The page always says which one it used. To see how good each is, I predicted the flights four US airlines flew from October 18 to 31, 2026, and counted how often the plane type was right. Flights a method had no answer for are left out:
+
+| | Delta | American | United | Southwest |
+|---|---|---|---|---|
+| One sighting, 4 to 17 days old | 94% | 84% | 66% | 63% |
+| Same flight in two-month-old records | 70% | 68% | 49% | 45% |
+| Same route in two-month-old records | 67% | 60% | 40% | 46% |
+
+A layout is harder than a type: for Delta, a sighting gives the right layout 90% of the time. I can't test international flights or airlines outside the US this way, because these records don't cover them.
 
 ## What it doesn't do
 
-- It has to keep running to know what's parked. It watches one airport at a time, and after a gap of more than 15 minutes it starts over.
+- Routes abroad have no departure times. Between two countries outside the US, it only lists flights it has seen in the air. Leave it running for a day to fill in.
+- The newest records are about two months old, and airlines change schedules between seasons.
 - The feed comes from volunteers' antennas. It's thin over oceans and in parts of Africa, India and China.
 - Some versions are missing where the airline's map couldn't be read or checked. The page says so on those planes.
 - Regional partners aren't drawn.
 
 ## What's here
 
-- `live.py`: the watcher and the web server. `page.html` is the page. `python3 live.py --snapshot out.html` saves the world as last seen and the photos so that they need no server.
+- `live.py`: the web server, the flight number search and the memory of what flew. `page.html` is the page. `python3 live.py --static folder` saves a version that needs no server, with every flight seen so far.
 - `pipeline/`: downloads the public data and builds everything in `data/`. Run `fetch.py` first, from inside that folder, then the others.
 - `test_live.py`, `test_data.py`: run with `python3 -m unittest`.
 
 ## Sources
 
-Seat maps: each airline's own site, read December 27 and 28, 2026, and linked under every cabin. US flights and inventories: [US Bureau of Transportation Statistics](https://www.transtats.bts.gov). Live positions and routes: [adsb.lol](https://www.adsb.lol), under the ODbL. Plane types: [tar1090-db](https://github.com/wiedehopf/tar1090-db). Airports: [OurAirports](https://ourairports.com/data/). The world map is a dot for each of its 49,376 airfields. US map: [us-atlas](https://github.com/topojson/us-atlas).
+Seat maps: each airline's own site, read December 27 and 28, 2026, and linked under every cabin. US flights and inventories: [US Bureau of Transportation Statistics](https://www.transtats.bts.gov). Live positions and routes: [adsb.lol](https://www.adsb.lol), under the ODbL. Plane types: [tar1090-db](https://github.com/wiedehopf/tar1090-db).
 
 Photos: each one is credited under the picture and in [`data/photos.json`](data/photos.json), and keeps its own license. They were resized.
 

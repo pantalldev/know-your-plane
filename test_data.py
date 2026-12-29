@@ -7,6 +7,8 @@ import live
 ROOT = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(Path(__file__).parent / 'pipeline'))
+from abroad import read as split
+from routes import departures
 from versions import judge
 
 END = date(2026, 10, 31)
@@ -35,10 +37,65 @@ class Rebuilt(unittest.TestCase):
         self.assertEqual(judge(fly('2026-01-01', 280), '73R', END)['shop'], 1)
 
 
+class Departures(unittest.TestCase):
+    row = staticmethod(lambda at, cabin='A', a='ATL', n='1': ('DAL', a, 'LAX', at, ('A21N', cabin), n))
+
+    def test_nearby_times_are_one_departure_and_far_ones_are_not(self):
+        got = departures([self.row(m) for m in (480, 485, 495, 495, 600, 600, 600, 600)])['DAL', 'ATL', 'LAX']
+        self.assertEqual([(d[0], d[2]) for d in got], [(495, [['A21N', 'A', 4]]), (600, [['A21N', 'A', 4]])])
+
+    def test_a_long_chain_of_close_times_is_split(self):
+        self.assertGreater(len(departures([self.row(m) for m in range(480, 640, 10) for _ in range(4)])['DAL', 'ATL', 'LAX']), 2)
+
+    def test_most_common_cabin_comes_first_and_rare_flights_are_dropped(self):
+        got = departures([self.row(480, c) for c in 'BAAAB'] + [self.row(900)] * 3 + [self.row(480, a='BOS')])
+        self.assertEqual(got, {('DAL', 'ATL', 'LAX'): [(480, '1', [['A21N', 'A', 3], ['A21N', 'B', 2]])]})
+
+
+class Abroad(unittest.TestCase):
+    UA = [('B763', 'a', 167), ('B763', 'b', 203), ('B739', 'x', 179), ('B739', 'y', 179), ('B78X', 'z', 318)]
+
+    def test_seats_per_flight_name_the_version(self):
+        self.assertEqual(split(self.UA, ['B763'], 167.4, 30), [('B763', 'a', 30)])
+        self.assertEqual(split(self.UA, ['B78X'], 310, 9), [('B78X', 'z', 9)])
+
+    def test_an_average_between_two_versions_is_a_mix(self):
+        self.assertEqual(split(self.UA, ['B763'], 185, 30), [('B763', 'a', 15), ('B763', 'b', 15)])
+
+    def test_no_version_is_named_when_seats_cannot_tell(self):
+        self.assertEqual(split(self.UA, ['B739'], 179, 5), [('B739', '', 5)])
+        self.assertEqual(split(self.UA + [('B763', 'c', 230)], ['B763'], 185, 5), [('B763', '', 5)])
+        self.assertEqual(split(self.UA, ['A388'], 480, 5), [('', '', 5)])
+
+    def test_wrongly_filed_plane_is_moved(self):
+        self.assertEqual(split(self.UA, ['B763'], 318, 5), [('B78X', 'z', 5)])
+
+
 class Files(unittest.TestCase):
+    def test_routes_abroad_use_known_layouts(self):
+        r, ids = json.loads(live.ROUTES), {y['id']: (y['air'], y['type']) for y in live.LAYOUTS['all']}
+        for a, to in r['abroad']['routes'].items():
+            for b, l in to.items():
+                self.assertTrue(a in r['cities'] and b in r['cities'] and (a in r['lands'] or b in r['lands'] or a not in r['routes'] or b not in r['routes']), (a, b))
+                for air, month, cabins in l:
+                    self.assertTrue(cabins[0][0] and 1 <= month <= 12)
+                    for kind, layout, n in cabins:
+                        self.assertTrue(n > 0 and (not layout or ids[layout] == (air, kind)), (a, b, layout))
+
+    def test_routes_use_known_layouts_and_cities(self):
+        r, ids = json.loads(live.ROUTES), {y['id']: (y['air'], y['type']) for y in live.LAYOUTS['all']}
+        self.assertEqual({len(o) for o in r['odds'].values()}, {len(r['steps'])})
+        for a, to in r['routes'].items():
+            for b, trips in to.items():
+                self.assertTrue(a in r['cities'] and b in r['cities'], (a, b))
+                for air, at, n, cabins in trips:
+                    self.assertTrue(0 <= at < 1440 and sum(c[2] for c in cabins) >= 4, (a, b, at))
+                    for kind, layout, _ in cabins:
+                        self.assertTrue(not layout or ids[layout] == (air, kind), (a, b, layout))
+
     def test_page_builds_with_all_its_data(self):
         p = live.page().decode()
-        for hole in ('/*DATA*/', '/*LAYOUTS*/', '/*VERSIONS*/', '/*WORLD*/', '/*PHOTOS*/'):
+        for hole in ('/*LAYOUTS*/', '/*VERSIONS*/', '/*NAMES*/', '/*PHOTOS*/'):
             self.assertNotIn(hole, p)
 
     def test_every_photo_fits_its_cabin_and_is_credited(self):
@@ -53,6 +110,14 @@ class Files(unittest.TestCase):
                     self.assertIn(p['cab'], [c for c, _ in layouts[i]['seats']])
                     self.assertNotIn((i, p['cab']), seen, 'two photos for one cabin')
                     seen.add((i, p['cab']))
+
+    def test_flight_records_use_known_layouts(self):
+        ids = {y['id']: (y['air'], y['type']) for y in live.LAYOUTS['all']}
+        for flight, legs in live.RECORDS['flights'].items():
+            for a, b, seen in legs:
+                self.assertTrue(a in live.RECORDS['cities'] and b in live.RECORDS['cities'], flight)
+                for kind, layout, n in seen:
+                    self.assertTrue(n > 0 and (not layout or ids[layout] == (flight[:3], kind)), flight)
 
     def test_every_version_has_a_layout(self):
         self.assertLessEqual({v['now'] for v in live.VERSIONS.values()}, {y['id'] for y in live.LAYOUTS['all']})

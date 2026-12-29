@@ -1,10 +1,7 @@
-"""The world map, airports, airlines and plane names. Writes data/world.json and data/tails.json.
+"""Airlines, plane names, and the government's seat counts by tail number. Writes data/names.json and data/tails.json."""
+import json
 
-There's no coastline file. The land is simply a dot for every known airfield on Earth.
-"""
-import csv, json
-
-from common import DATA, DOWNLOADS, inventory, tail
+from common import DATA, inventory, tail
 
 # callsign prefix, ticket code, name
 AIRLINES = '''
@@ -32,29 +29,12 @@ CRJ2 Bombardier CRJ200|CRJ7 Bombardier CRJ700|CRJ9 Bombardier CRJ900|CRJX Bombar
 MD11 McDonnell Douglas MD-11|MD82 McDonnell Douglas MD-82|MD83 McDonnell Douglas MD-83|MD88 McDonnell Douglas MD-88|C919 Comac C919|AJ27 Comac C909|SU95 Sukhoi Superjet|F100 Fokker 100|SF34 Saab 340|C208 Cessna Caravan|B190 Beechcraft 1900'''
 table = lambda s, n: [x.split(' ', n) for x in s.replace('\n', '|').split('|') if x]
 
-STEP, SOUTH, NORTH, ACROSS = .1, -57, 79, 3600      # degrees, and how many steps go around the world
-
-
-def dots(pts):
-    """Airfields snapped to a tenth of a degree, as the gaps between them reading west to east, south to north."""
-    cells = sorted({int((y - SOUTH) / STEP) * ACROSS + int((x + 180) / STEP) % ACROSS for x, y in pts})
-    return [b - a for a, b in zip([0] + cells, cells)]
-
-
 def main():
-    with open(DOWNLOADS / 'airports.csv', encoding='utf-8') as f:
-        rows = [r for r in csv.DictReader(f) if r['type'] not in ('closed', 'heliport')]
-    here = lambda r: (float(r['longitude_deg']), float(r['latitude_deg']))
-    pts = [here(r) for r in rows if SOUTH < float(r['latitude_deg']) < NORTH]
-    ports = [[r['iata_code'], r['municipality'] or r['name'], r['name'], round(here(r)[1], 4), round(here(r)[0], 4), r['iso_country'], {'large_airport': 2, 'medium_airport': 1}.get(r['type'], 0)]
-             for r in rows if r['iata_code'] and r['scheduled_service'] == 'yes']
     air = {a: [b, c] for a, b, c in table(AIRLINES, 2)}
     assert len({v[0] for v in air.values()}) == len(air), 'two airlines share a ticket code'
-    land = dots(pts)
-    out = dict(land=land, airports=sorted(ports), airlines=air, alias=ALIAS, types=dict(table(TYPES, 1)))
-    s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
-    (DATA / 'world.json').write_text(s, encoding='utf-8')
-    print(len(pts), 'airfields,', len(land), 'dots,', len(ports), 'airports,', len(air), 'airlines,', len(s) // 1024, 'KB')
+    names = dict(airlines=air, alias=ALIAS, types=dict(table(TYPES, 1)))
+    (DATA / 'names.json').write_text(json.dumps(names, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
+    print(len(air), 'airlines,', len(names['types']), 'plane types')
 
     us, tails = {'DL': 'DAL', 'UA': 'UAL', 'AA': 'AAL', 'WN': 'SWA'}, {}
     for r in inventory(2025):
