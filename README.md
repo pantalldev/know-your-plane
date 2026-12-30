@@ -1,12 +1,12 @@
 # Know your plane
 
-For people booking flights. Pick a route and a time, and see which seats have usually flown it, because airlines sell very different cabins under the same plane name.
+For people booking flights. Pick a route, a month and a cabin, and see which departure is likely to have the better seats, because airlines sell very different cabins under the same plane name.
 
-![Atlanta to Los Angeles: six Delta departures, the cabin each one usually has, and how often](docs/live.jpg)
+![New York to Los Angeles in business class: the best bet, the other departures, and how likely each plane still is in January](docs/live.jpg)
 
 Delta's 7:00 am from Atlanta to Los Angeles and its 8:15 are both sold as an A321neo. The 7:00 usually has 20 seats in First. The 8:15 had 44 on 30 of 31 days.
 
-It covers 95 airlines, which is every major one that flies to, from or inside the US. How much it knows depends on what the airline publishes:
+It covers 95 airlines, including every major one that flies between the US and another country. Inside the US it has the 12 that report each flight to the government, so Sun Country, Breeze, Avelo and some regional partners are missing there. How much it knows depends on what the airline publishes:
 
 | | Airlines |
 |---|---|
@@ -57,21 +57,46 @@ The yearly government inventories can check this for 21 of the 33, because those
 
 ## Which seats fly this route at this time?
 
-[`pipeline/routes.py`](pipeline/routes.py) reads every flight in the newest month of government records, which cover 12 airlines. Envoy and PSA only fly for American, so theirs count as American. SkyWest and Republic fly for several airlines and the records don't say which, so they're listed under their own names with the airlines that sell their seats. It groups each airline's flights on a route by scheduled departure time and counts which cabin flew each one. The page shows the count, like 23 of 30, and the other cabins that turned up.
+[`pipeline/routes.py`](pipeline/routes.py) reads every flight in the newest month of government records, which cover 12 airlines. Envoy and PSA only fly for American, so theirs count as American. SkyWest and Republic fly for several airlines and the records don't say which, so they're listed under their own names with the airlines that sell their seats. It groups each airline's flights on a route by scheduled departure time and counts which cabin flew each one.
 
-To see if last month says anything about next month, I built the same history from September 2026 and checked it against every October flight. This is how often the exact cabin was right, by how steady the departure had been:
+## Will it still be that plane when I fly?
 
-| Most common cabin flew | Delta | American | United | Southwest |
-|---|---|---|---|---|
-| 95% or more | 84% | 81% | 87% | 55% |
-| 75 to 95% | 66% | 74% | 68% | 41% |
-| 50 to 75% | 49% | 57% | 39% | 38% |
-| Under 50% | 34% | 39% | 30% | 36% |
-| All of them | 75% | 73% | 56% | 43% |
+Often not, and the page says so. The records are two months old and people book months ahead, so I built the same history from every month from January to September and checked it against every later month. This is how often a departure's usual cabin was right in October 2026:
 
-Overall it was 79% for JetBlue, 71% for Allegiant, 63% for Frontier, 55% for Alaska, 82% for SkyWest and 89% for Republic. For the last two that means the same plane with the same number of seats.
+| | 1 month ahead | 3 months | 5 months |
+|---|---|---|---|
+| Republic | 89% | 85% | 84% |
+| SkyWest | 82% | 78% | 75% |
+| JetBlue | 79% | 66% | 60% |
+| Delta | 75% | 66% | 59% |
+| American | 73% | 63% | 54% |
+| Allegiant | 71% | 57% | 59% |
+| Frontier | 63% | 47% | 46% |
+| United | 56% | 41% | 38% |
+| Alaska | 55% | 53% | 55% |
+| Southwest | 43% | 42% | 43% |
+| All of them | 67% | 58% | 54% |
 
-October flights with no September history within an hour are left out: 4% for Delta, 3% for United, 10% for American and 22% for Southwest. Where United's version isn't known, only the plane type is checked. From two months back, an earlier version of this test was about 7 points worse for the first three airlines. Southwest swaps its three planes freely, so its history says little.
+For SkyWest and Republic, right means the same plane with the same number of seats. For United planes with an unknown version it means the same type. Flights with no departure within an hour in the older month are left out: 13% one month ahead and 21% at three.
+
+The page turns this into the "65% likely" on each flight. It depends on the airline, how many months ahead you fly, how steady the departure was, and how common that cabin is on the whole route. To check those odds, I worked them out without October and compared them with what October did, three months ahead:
+
+| The page would have said, on average | 18% | 34% | 47% | 69% | 87% |
+|---|---|---|---|---|---|
+| It happened | 19% | 35% | 48% | 69% | 88% |
+
+It was within 8 points at every distance I could check up to eight months, except the lowest odds, which ran up to 9 points too low.
+
+## Which seats are better?
+
+[`compare.js`](compare.js) ranks flights only on things that can be checked, and the page shows them:
+
+- **In the back:** more space between rows, then fewer middle seats.
+- **Up front:** a bed, then an aisle for every seat, then space between rows.
+
+Seats across, middles and aisles are counted from the seat maps. Narrow planes like a 737 or an Embraer 175 only fit one economy layout, so that part is known even without a map. Most airlines outside the US, and American, have no row spacing here, so they sort after the ones that do. An inch or less counts as a tie, and the page says to go by price instead.
+
+The pick has to be at least 50% likely, or on a route where all the airline's usual planes have the same seats. If a better seat is less likely, it's mentioned as a gamble.
 
 ## Flights abroad
 
@@ -81,15 +106,7 @@ The seats turn out to be enough. Divide seats by flights and the average usually
 
 Some airlines file the wrong plane. Aer Lingus files its A321neos as A330s, Air India files its 777s as 767s, and TAP files its long-range A321neos as A330-900s. The seat counts give them away, and `abroad.py` corrects them.
 
-Taking each route's most common cabin one month and checking it against the next, from January to September 2026:
-
-| | | | |
-|---|---|---|---|
-| Japan Airlines 96% | ANA 90% | Qantas 83% | KLM 82% |
-| Delta 81% | Cathay Pacific 80% | Korean Air 79% | American 78% |
-| United 78% | Emirates 76% | Singapore 76% | Alaska 74% |
-| JetBlue 72% | Lufthansa 69% | Southwest 67% | Air Canada 66% |
-| Air France 59% | British Airways 59% | Virgin Atlantic 56% | |
+Taking each route's most common cabin and checking it against later months, it was right 77% of the time one month ahead, 69% at three and 64% at five. Small samples lean on the average for every airline.
 
 That test reads versions from seat averages on both sides, so it can't catch a mistake in that step. As a separate check on plane types, before the newer airlines were added, I compared September's records with 377 flights the app saw in the air in late December 2026. The most common plane was right on 65%, and the plane was somewhere in the route's list on 81%.
 
@@ -115,7 +132,7 @@ A layout is harder than a type: for Delta, a sighting gives the right layout 90%
 ## What it doesn't do
 
 - Routes abroad have no departure times. Between two countries outside the US, it only lists flights it has seen in the air. Leave it running for a day to fill in.
-- The newest records are about two months old, and airlines change schedules between seasons.
+- The newest records are about two months old, and there's only one year of them, so it can't know that a route changes every summer.
 - The feed comes from volunteers' antennas. It's thin over oceans and in parts of Africa, India and China.
 - Some versions are missing where the airline's map couldn't be read or checked. The page says so on those planes.
 - Airlines that never fly to the US are missing, except Ryanair's cabins and flights it has seen in the air.
@@ -123,9 +140,9 @@ A layout is harder than a type: for Delta, a sighting gives the right layout 90%
 
 ## What's here
 
-- `live.py`: the web server, the flight number search and the memory of what flew. `page.html` is the page. `python3 live.py --static folder` saves a version that needs no server, with every flight seen so far.
+- `live.py`: the web server, the flight number search and the memory of what flew. `page.html` is the page and `compare.js` decides which seats are better. `python3 live.py --static folder` saves a version that needs no server, with every flight seen so far.
 - `pipeline/`: downloads the public data and builds everything in `data/`. Run `fetch.py` first, from inside that folder, then the others.
-- `test_live.py`, `test_data.py`: run with `python3 -m unittest`.
+- `test_live.py`, `test_data.py`: run with `python3 -m unittest`. `test_compare.js` needs Node: `node --test test_compare.js`.
 
 ## Sources
 

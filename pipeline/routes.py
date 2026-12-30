@@ -4,7 +4,8 @@ Routes to other countries come from abroad.py, which has no times.
 Flights by one airline on one route that leave within a few minutes of each other count as the same departure, whatever their
 flight number, because airlines renumber flights far more often than they move them.
 
-ODDS is a real test, not a guess: it builds the same history from the month before, then checks it against every flight in the newest.
+The odds are a real test, not a guess: odds() builds the same history from every earlier month and checks it against the flights one
+to nine months later, because people book months ahead and the records are already two months old.
 """
 import bisect, collections, json
 from concurrent.futures import ProcessPoolExecutor
@@ -16,6 +17,8 @@ from flights import US, layouts
 GAP, SPAN = 15, 45      # minutes: a longer gap starts a new departure, and none may stretch past the span
 FEW = 4                 # fewer flights than this in a month isn't a pattern
 STEPS = (0, 50, 75, 95) # how steady a departure is: the share flown by its most common cabin
+WIDE = (0, 25, 50, 75)  # how common that cabin is on the airline's whole route, which matters more the further ahead you look
+LEAN = 2000             # an airline's own odds are pulled toward every airline's, as if it had this many more flights like them
 
 
 def load(month):
@@ -27,7 +30,7 @@ def load(month):
         if r['Cancelled'][:1] != '0':
             continue
         a, b, air = r['Origin'], r['Dest'], US.get(r['Reporting_Airline'])
-        cities[a] = r['OriginCityName'].split(',')[0].split('/')[0]
+        cities[a] = r['OriginCityName']
         if not air:
             others[a, b, r['Reporting_Airline']] += 1
         elif r['Tail_Number']:
@@ -60,42 +63,95 @@ def departures(rows):
     return out
 
 
-def test(before, after):
-    """{airline: [% of flights whose cabin was right, one per step]}, plus the overall share and how many flights were covered."""
-    past, hits, missed = departures(before), collections.defaultdict(lambda: [0, 0]), collections.Counter()
-    for air, a, b, at, cabin, _ in after:
+def lookup(rows):
+    """{(airline, from, to): [(usual time, most common cabin, step of STEPS, step of WIDE), ...]}"""
+    out, name = {}, lambda x: (*x[:2], *x[3:])
+    for trip, l in departures(rows).items():
+        route = collections.Counter()
+        for _, _, mix in l:
+            for x in mix:
+                route[name(x)] += x[2]
+        step = lambda steps, share: bisect.bisect(steps, 100 * share + 1e-6) - 1
+        out[trip] = [(at, name(mix[0]), step(STEPS, mix[0][2] / sum(x[2] for x in mix)), step(WIDE, route[name(mix[0])] / route.total())) for at, _, mix in l]
+    return out
+
+
+def score(past, after):
+    """{(airline, step, wide step): [flights whose cabin was right, flights]}, and flights with no history within an hour."""
+    hits, missed = collections.defaultdict(lambda: [0, 0]), collections.Counter()
+    for (air, a, b, at, cabin), n in after.items():
         l = past.get((air, a, b))
         near = l and min(l, key=lambda d: abs(d[0] - at))
         if not near or abs(near[0] - at) > 60:
-            missed[air] += 1
+            missed[air] += n
             continue
-        share = 100 * near[2][0][2] / sum(x[2] for x in near[2])
-        h = hits[air, bisect.bisect(STEPS, share) - 1]
-        h[0] += (*near[2][0][:2], *near[2][0][3:]) == cabin
-        h[1] += 1
-    out = {}
-    for air in dict.fromkeys(US.values()):
-        got = [hits[air, i] for i in range(len(STEPS))]
-        right, n = sum(g[0] for g in got), sum(g[1] for g in got)
-        out[air] = [round(100 * r / m) if m >= 200 else 0 for r, m in got]
-        print(air, f'right {100 * right / n:.0f}% of {n}, no history for {missed[air]};', 'by steadiness', [f'{o}% of {g[1]}' for o, g in zip(out[air], got)])
+        h = hits[(air, *near[2:])]
+        h[0] += n * (near[1] == cabin)
+        h[1] += n
+    return dict(hits), missed
+
+
+def month(m):
+    """One month's history, its flights counted by route, time and cabin, and what main needs from the newest."""
+    rows, others, cities = load(m)
+    return lookup(rows), collections.Counter(r[:5] for r in rows), (rows, others, cities) if m == MONTHS[-1] else None
+
+
+def table(scores):
+    """{airline: [[% right for each step of WIDE] for each step of STEPS]}, from several months' scores."""
+    hits = collections.defaultdict(lambda: [0, 0])
+    for one in scores:
+        for (air, i, j), (r, n) in one.items():
+            for k in (air, i, j), ('', i, j), ('', i, ''), (air,):
+                hits[k][0] += r
+                hits[k][1] += n
+    whole = lambda i, j: hits['', i, j] if hits['', i, j][1] >= 200 else hits['', i, '']
+    rate = lambda air, i, j: (hits[air, i, j][0] + LEAN * whole(i, j)[0] / whole(i, j)[1]) / (hits[air, i, j][1] + LEAN)
+    cells = range(len(STEPS)), range(len(WIDE))
+    return {air: [[round(100 * rate(air, i, j)) for j in cells[1]] for i in cells[0]] for air in dict.fromkeys(US.values())}
+
+
+def odds(months):
+    """{airline: [table, ...]}, one per month between the records and the flight. Also prints how the odds from earlier months held up in the newest."""
+    pairs = {(a, b): score(months[a][0], months[b][1]) for a in MONTHS for b in MONTHS if a < b}
+    out, new = collections.defaultdict(list), MONTHS[-1]
+    for gap in range(1, len(MONTHS)):
+        for air, t in table(got for (a, b), (got, _) in pairs.items() if b - a == gap).items():
+            out[air].append(t)
+        got, missed = pairs[new - gap, new]
+        whole = lambda air: [sum(h[i] for k, h in got.items() if air in ('', k[0])) for i in (0, 1)]
+        right, n = whole('')
+        print(f'{gap} ahead: right {100 * right / n:.1f}%, no history for {100 * missed.total() / (n + missed.total()):.0f}%;',
+              ', '.join(f'{air} {100 * r / m:.0f}%' for air in out for r, m in [whole(air)]))
+        if gap < len(MONTHS) - 1:
+            said, bins = table(g for (a, b), (g, _) in pairs.items() if b - a == gap and b != new), collections.defaultdict(lambda: [0, 0, 0])
+            for (air, i, j), (r, m) in got.items():
+                for x, v in zip(range(3), (r, m, m * said[air][i][j])):
+                    bins[said[air][i][j] // 20][x] += v
+            print('   said and happened:', ', '.join(f'{v[2] / v[1]:.0f}% {100 * v[0] / v[1]:.0f}%' for _, v in sorted(bins.items())))
     return out
 
 
 def main():
-    with ProcessPoolExecutor(2) as ex:
-        (before, _, _), (rows, others, cities) = ex.map(load, MONTHS[-2:])
+    with ProcessPoolExecutor(3) as ex:
+        months = dict(zip(MONTHS, ex.map(month, MONTHS)))
+    rows, others, cities = months[MONTHS[-1]][2]
     routes, also = collections.defaultdict(lambda: collections.defaultdict(list)), collections.defaultdict(dict)
     for (air, a, b), l in sorted(departures(rows).items()):
         routes[a][b] += [[air, *d] for d in l]
     for (a, b, air), n in sorted(others.items()):
         if n >= FEW:
             also[a][b] = also[a].get(b, []) + [air]
+    towns = {c: (n.split(',')[0].split('/')[0], n[-2:]) for c, n in cities.items()}      # Charleston is in South Carolina and West Virginia
+    states = collections.defaultdict(set)
+    for town, state in towns.values():
+        states[town].add(state)
+    cities = {c: f'{town}, {state}' if len(states[town]) > 1 else town for c, (town, state) in towns.items()}
     away, ends = abroad.build(STEPS)
     lands = {c: l for c, (_, l) in sorted(ends.items()) if l != 'US'}
-    home = set(cities.values())      # San Jose is in California and Costa Rica
+    home = set(states)      # San Jose is in California and Costa Rica
     cities = {**{c: f'{n}, {l}' if n in home and l != 'US' else n for c, (n, l) in ends.items()}, **cities}
-    out = {'month': f'2026-{MONTHS[-1]:02}', 'steps': STEPS, 'odds': test(before, rows), 'cities': dict(sorted(cities.items())), 'routes': routes, 'also': also, 'lands': lands, 'abroad': away}
+    out = {'month': f'2026-{MONTHS[-1]:02}', 'steps': STEPS, 'wide': WIDE, 'odds': odds(months), 'cities': dict(sorted(cities.items())), 'routes': routes, 'also': also, 'lands': lands, 'abroad': away}
     s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
     (DATA / 'routes.json').write_text(s, encoding='utf-8')
     print(sum(len(b) for b in routes.values()), 'routes,', sum(len(l) for b in routes.values() for l in b.values()), 'departures,', len(s) // 1024, 'KB')

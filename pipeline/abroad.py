@@ -23,6 +23,7 @@ PAIR = {('TAP', 824): (('A21N', 168), ('A339', 298))}
 FEW = 4         # flights in a month
 CLOSE = 2       # seats: airlines block a seat here and there, so averages run a little under
 OFF = .04       # where an airline's list may be incomplete, an only version this much bigger or smaller than the average isn't the one that flew
+LEAN = 2000     # an airline's own odds are pulled toward every airline's, as if it had this many more flights like them
 APART = 10      # seats two versions must differ by before an average between them is read as a mix
 
 
@@ -105,21 +106,28 @@ def months():
 
 
 def test(by, steps):
-    """Take each route's most common cabin one month and count how often it flew the next. {airline: [% right, one per step]}"""
-    hits = collections.defaultdict(lambda: [0, 0])
-    for m in sorted(by)[:-1]:
-        for trip, before in by[m].items():
-            after, n = by[m + 1].get(trip), sum(before.values())
-            top, k = before.most_common(1)[0]
-            if after and n >= FEW and top[0]:
-                h = hits[trip[0], bisect.bisect(steps, 100 * k / n) - 1]
-                h[0] += after[top]
-                h[1] += sum(after.values())
-    out = {}
-    for air in sorted({a for a, _ in hits}):
-        got = [hits[air, i] for i in range(len(steps))]
-        out[air] = [round(100 * r / n) if n >= 200 else 0 for r, n in got]
-        print(air, f'abroad: right {100 * sum(g[0] for g in got) / sum(g[1] for g in got):.0f}% of {sum(g[1] for g in got)};', 'by steadiness', [f'{o}% of {g[1]}' for o, g in zip(out[air], got)])
+    """Take each route's most common cabin and count how often it flew 1, 2, 3... months later.
+    {airline: [[% right at each step], ...]}, one entry per month between."""
+    out = collections.defaultdict(list)
+    airs = sorted({t[0] for m in by for t in by[m]})
+    for gap in range(1, max(by) - min(by) + 1):
+        hits = collections.defaultdict(lambda: [0, 0])
+        for m in by:
+            for trip, before in by[m].items() if m + gap in by else ():
+                after, n = by[m + gap].get(trip), sum(before.values())
+                top, k = before.most_common(1)[0]
+                if after and n >= FEW and top[0]:
+                    h = hits[trip[0], bisect.bisect(steps, 100 * k / n) - 1]
+                    h[0] += after[top]
+                    h[1] += sum(after.values())
+        every = [[sum(hits[air, i][j] for air in airs) for j in (0, 1)] for i in range(len(steps))]
+        for air in airs:
+            got = [hits[air, i] for i in range(len(steps))]
+            out[air].append([round(100 * (r + LEAN * every[i][0] / every[i][1]) / (n + LEAN)) for i, (r, n) in enumerate(got)])
+        if gap in (1, 3, 5):
+            whole = {air: [sum(hits[air, i][j] for i in range(len(steps))) for j in (0, 1)] for air in airs}
+            print(f'abroad, {gap} ahead:', ', '.join(f'{air} {100 * r / n:.0f}%' for air, (r, n) in whole.items() if n >= 1000),
+                  f'| all {100 * sum(r for r, _ in whole.values()) / sum(n for _, n in whole.values()):.0f}%')
     return out
 
 

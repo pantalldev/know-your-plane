@@ -22,3 +22,5 @@ jobs:
         run: |
           python -c "import live,re; open('/tmp/page.js','w').write(re.search(r'<script>(.*)</script>', live.page().decode(), re.S)[1])"
           node --check /tmp/page.js
+      - name: Test how flights are compared
+        run: node --test test_compare.js

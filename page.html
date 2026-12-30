@@ -7,18 +7,26 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 "Schibsted Grotesk","Helvetica Neue",sans-serif}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:1150px){#trip{flex-basis:100%!important}}
 header{padding:22px 32px 24px;border-bottom:1px solid var(--ink);display:flex;align-items:center;gap:14px 40px;flex-wrap:wrap}
 h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:500;margin:0;white-space:nowrap}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
 select,input{display:block;width:100%;height:44px;border:1px solid var(--ink);border-radius:0;background-color:transparent;padding:0 12px}input::placeholder{color:var(--soft)}
-form button{height:44px;padding:0 20px;background:var(--ink);color:var(--paper);white-space:nowrap}#trip{display:grid;grid-template-columns:1fr 1fr 130px auto;gap:12px;align-items:end;flex:1 1 520px;max-width:820px}#find{display:grid;grid-template-columns:1fr auto;max-width:560px;color:var(--ink);margin-bottom:16px}
-#list{max-width:1240px;margin:0 auto;padding:24px 32px 0}#list:empty,body.home #list{display:none}#list h2{margin-bottom:12px}.dep{display:grid;grid-template-columns:92px 150px minmax(0,1fr) 210px;gap:16px;align-items:center;width:100%;min-height:52px;padding:6px 12px;border-top:1px solid var(--rule)}.dep small{font-size:14px;opacity:.8}.dep:hover{background:#ece8dc}.dep[aria-pressed=true]{background:var(--ink);color:var(--paper)}.dep b{font-weight:600}.dep i{font-style:normal;font-size:15px;display:grid;gap:5px}.dep u{display:block;height:4px;background:var(--rule)}.dep s{display:block;height:4px;background:#3f6f74}.dep[aria-pressed=true] u{background:#46626a}.dep[aria-pressed=true] s{background:var(--seat)}
+form button{height:44px;padding:0 20px;background:var(--ink);color:var(--paper);white-space:nowrap}#trip{display:grid;grid-template-columns:1fr 1fr 136px 122px auto;gap:12px;align-items:end;flex:1 1 620px;max-width:900px}#find{display:grid;grid-template-columns:1fr auto;max-width:560px;color:var(--ink);margin-bottom:16px}
+#list{max-width:1240px;margin:0 auto;padding:24px 32px 0}#list:empty,body.home #list{display:none}#list h2{margin-bottom:12px}
+.tiers{display:flex;flex-wrap:wrap;gap:8px}.tiers button{border:1px solid var(--ink);padding:0 13px;min-height:44px}.tiers [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.verdict{margin:20px 0 18px;max-width:62ch}.verdict b{display:block;font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.01em;margin-bottom:4px}
+.sort{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--soft)}.sort button{min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.sort [aria-pressed=true]{text-decoration:none;font-weight:600}
+.dep{display:grid;grid-template-columns:92px 170px minmax(0,1fr) 210px;gap:16px;align-items:center;width:100%;min-height:52px;padding:9px 12px;border-top:1px solid var(--rule)}
+.dep small{font-size:14px;opacity:.85}.dep em{font-style:normal}.nb{white-space:nowrap}.dep b{font-weight:600}.dep i{font-style:normal;font-size:15px;display:grid;gap:5px}
+.dep:hover{background:#ece8dc}.dep[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.dep u{display:block;height:4px;background:var(--rule)}.dep s{display:block;height:4px;background:#3f6f74}.dep[aria-pressed=true] u{background:#46626a}.dep[aria-pressed=true] s{background:var(--seat)}
 .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:28px 32px 72px;align-items:start}
 .about{position:sticky;top:24px}
 h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:500;margin:0;text-wrap:balance}.sub{color:var(--soft);margin:6px 0 0;font-size:15px}.say{font-size:20px;line-height:1.3;margin:0}
 #note{max-width:1240px;margin:0 auto;padding:24px 32px 0}#note:empty{display:none}.links{margin:8px 0 0;font-size:15px}.links button{text-decoration:underline;text-underline-offset:3px;min-height:32px;margin-right:16px}.links [aria-pressed=true]{text-decoration:none;font-weight:600}
-body.home header{flex-direction:column;align-items:flex-start;border:0;padding:16vh 32px 0;max-width:760px;margin:0 auto}body.home h1{font-size:56px}body.home #trip{width:100%;max-width:none;flex:none}body.home .wrap,body.busy .wrap{display:none}body.home #note{max-width:760px}
-footer{max-width:1240px;margin:0 auto;padding:0 32px 48px;color:var(--soft);font-size:15px}body.home footer{max-width:760px;padding-top:40px}footer details{border:0;margin:0}.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px;color:var(--ink)}
+body.home header{flex-direction:column;align-items:flex-start;border:0;padding:16vh 32px 0;max-width:884px;margin:0 auto}body.home h1{font-size:56px}body.home #trip{width:100%;max-width:none;flex:none}body.home .wrap,body.busy .wrap{display:none}body.home #note{max-width:884px}
+footer{max-width:1240px;margin:0 auto;padding:0 32px 48px;color:var(--soft);font-size:15px}body.home footer{max-width:884px;padding-top:40px}footer details{border:0;margin:0}.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px;color:var(--ink)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.pills button{border:1px solid var(--ink);padding:0 13px;min-height:44px}.pills [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .shot{display:block;width:100%;margin-top:12px}.shot img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--rule)}.cap{font-size:15px;margin:8px 0 0}.by,#big p{font-size:12px;color:var(--soft);margin:3px 0 0}
 #fact{margin-top:18px;padding-top:14px;border-top:1px solid var(--ink);min-height:76px;display:flex;justify-content:space-between;gap:14px}#fact b{font-size:22px;font-weight:500;letter-spacing:-.01em}#fact .mini{display:none}
@@ -31,19 +39,20 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .st.g{font-weight:600;box-shadow:inset 0 0 0 2px var(--ink)}.st.b{background:transparent;box-shadow:inset 0 0 0 1px var(--soft);color:var(--soft)}.st:hover,.st.on{outline:3px solid var(--ink);outline-offset:2px}.st.on{background:var(--red);color:#fff;box-shadow:none}
 .zone{font-size:14px;color:var(--soft);text-align:center;margin:22px 0 8px}.exl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:14px 0 4px}
 #big{border:0;padding:0;background:var(--paper);color:var(--ink);max-width:min(94vw,1000px);width:max-content}#big::backdrop{background:rgba(18,48,58,.72)}#big img{display:block;max-width:100%;max-height:78vh}#big div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 16px}#big button{min-height:44px;padding:0 16px;border:1px solid var(--ink)}
-@media(max-width:820px){header,.wrap,footer,body.home header{padding-left:16px;padding-right:16px}header{padding-top:16px;padding-bottom:16px}body.home header{padding-top:10vh}body.home h1{font-size:40px}#trip{flex-basis:100%;grid-template-columns:1fr 1fr}#list{padding:18px 16px 0}.dep{grid-template-columns:76px minmax(0,1fr);gap:2px 12px;padding:10px}.dep i{grid-column:2}.dep em{grid-column:2}#note{padding:18px 16px 0}.wrap{display:block;padding-top:20px;padding-bottom:32px}footer{padding-bottom:150px}.about{position:static;margin-bottom:28px}.cabin{padding-left:12px;padding-right:12px}.cabin.wide{padding-left:7px;padding-right:7px}.wide .cr{gap:3px;font-size:11px}.wide .st{font-size:11px;height:32px}
+@media(max-width:820px){header,.wrap,footer,body.home header{padding-left:16px;padding-right:16px}header{padding-top:16px;padding-bottom:16px}body.home header{padding-top:10vh}body.home h1{font-size:40px}#trip{flex-basis:100%;grid-template-columns:1fr 1fr}#trip button{grid-column:1/-1;text-align:center}#list{padding:18px 16px 0}main,.dep span br+small{line-height:1.3}.dep{grid-template-columns:86px minmax(0,1fr);gap:1px 12px;padding:9px 10px}.dep b{grid-column:1;grid-row:1}.dep span{grid-column:2;grid-row:1}.dep em{grid-column:2;grid-row:2}.dep em span{display:inline}.dep i{grid-column:1;grid-row:2;align-self:start;font-size:14px}.dep i u{margin-right:8px}#note{padding:18px 16px 0}.wrap{display:flex;flex-direction:column;gap:0;align-items:stretch;padding-top:20px;padding-bottom:32px}#map{order:1;margin:20px 0}.pills,.shot,.cap,.by,.none,#about details{order:2}footer{padding-bottom:150px}.about{display:contents}.cabin{padding-left:12px;padding-right:12px}.cabin.wide{padding-left:7px;padding-right:7px}.wide .cr{gap:3px;font-size:11px}.wide .st{font-size:11px;height:32px}
  #fact{position:fixed;left:0;right:0;bottom:0;z-index:2;margin:0;background:var(--paper);padding:12px 16px calc(12px + env(safe-area-inset-bottom));min-height:0;font-size:15px}#fact.idle{display:none}#fact b{font-size:20px}#fact .mini{display:block;flex:none;width:112px}.mini img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}}
 </style></head><body>
 <header><h1>Know your plane</h1>
-<form id="trip"><div><label for="from">From</label><input id="from" list="cities" autocomplete="off" spellcheck="false" placeholder="City or airport"></div><div><label for="to">To</label><input id="to" list="cities" autocomplete="off" spellcheck="false" placeholder="City or airport"></div><div><label for="at">Leaving around</label><select id="at"><option value="">Any time</option></select></div><button>See the seats</button></form><datalist id="cities"></datalist></header>
+<form id="trip"><div><label for="from">From</label><input id="from" list="cities" autocomplete="off" spellcheck="false" placeholder="City or airport"></div><div><label for="to">To</label><input id="to" list="cities" autocomplete="off" spellcheck="false" placeholder="City or airport"></div><div><label for="when">Flying in</label><select id="when"></select></div><div><label for="at">Leaving around</label><select id="at"><option value="">Any time</option></select></div><button>See the seats</button></form><datalist id="cities"></datalist></header>
 <div id="note" aria-live="polite"></div>
 <section id="list" aria-label="Flights"></section>
 <main class="wrap"><div class="about" id="about"></div><div id="map"></div></main>
 <footer><details><summary>Already have a flight number?</summary><form id="find"><input id="q" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Like Delta 1048" aria-label="Your flight number"><button>See my seats</button></form></details><details id="browse"><summary>Browse by plane instead</summary><div class="pick"><div><label for="air">Airline</label><select id="air"></select></div><div><label for="kind">Plane</label><select id="kind"></select></div></div></details><span id="more"></span></footer>
 <dialog id="big" aria-label="Seat photo"></dialog>
-<script>const LJ=/*LAYOUTS*/,VS=/*VERSIONS*/,NM=/*NAMES*/,PH=/*PHOTOS*/,LIVE=/*LIVE*/true;const LY=LJ.all,AL=LJ.air;
+<script>/*COMPARE*/
+const LJ=/*LAYOUTS*/,VS=/*VERSIONS*/,NM=/*NAMES*/,PH=/*PHOTOS*/,LIVE=/*LIVE*/true;const LY=LJ.all,AL=LJ.air;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const own=n=>/s$/.test(n)?n+'’':n+'’s',an=s=>`${/^([AEIOU]|MD|8)/.test(s)&&!/^Eu/.test(s)?'an':'a'} ${esc(s)}`,list=(l,w)=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+` ${w||'and'} `+l.at(-1);
+const own=n=>/s$/.test(n)?n+'’':n+'’s',an=s=>`${/^([AEIOU]|MD|8)/.test(s)&&!/^(Eu|Uni)/.test(s)?'an':'a'} ${esc(s)}`,list=(l,w)=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+` ${w||'and'} `+l.at(-1);
 const short=t=>(NM.types[t]||t).replace(/^(Boeing|Airbus) /,''),by=f=>NM.alias[f.slice(0,3)]||f.slice(0,3),named=a=>(AL[a]||{}).name||(NM.airlines[a]||[])[1]||a;
 const fn=f=>{const a=by(f),n=f.slice(3);return!AL[a]&&!NM.airlines[a]?f:/^\d+$/.test(n)&&f.startsWith(a)?named(a)+' '+n:`${named(a)} (${f})`};
 const TOP=['F','D','J','Q'],total=y=>y.total||y.seats.reduce((n,s)=>n+s[1],0),flat=y=>y.decks.flatMap(d=>d[1]);
@@ -93,9 +102,9 @@ function seatmap(y){const cab=AL[y.air].cab;let h='';
    const gr=ls.split(' '),few=gr.join('').length<(y.wide?8:6),cols=gr.map(q=>`repeat(${q.length},minmax(0,calc(var(--s)*${few?1.35:1})))`).join(few?' minmax(20px,var(--s)) ':' minmax(18px,calc(var(--s)*.85)) ');let one=0;
    h+=`<div class="cr" style="grid-template-columns:${cols}">${[...ls].map((L,i)=>{if(L===' ')return`<span>${one++?'':n}</span>`;if(L==='.')return'<span></span>';const f=fact(y,n,L);return`<button class="st z${shade(y,zs[i])} ${f.m}" data-s="${n}${L}" aria-label="${n}${L}, ${f.where}${f.o.length?', '+f.o.join(', '):''}">${L}</button>`}).join('')}</div>`}}
  return`<div class="cabin${y.wide?' wide':''}">${h}</div>`}
-function photo(y){const all=y.seats.map(s=>s[0]),cab=AL[y.air].cab,have=all.filter(c=>shot(y,c));if(!all.length)return'';if(!all.includes(S.cab))S.cab=have[0]||all[0];const p=shot(y,S.cab);
+function photo(y){const all=y.seats.map(s=>s[0]),cab=AL[y.air].cab,have=all.filter(c=>shot(y,c));if(!all.length)return'';if(!all.includes(S.cab))S.cab=(S.f&&S.f.trip&&(cabinFacts(y,Q.tier)||{}).code)||have[0]||all[0];const p=shot(y,S.cab);
  return(all.length>1?`<div class="pills" role="group" aria-label="Cabin">${all.map(c=>`<button data-c="${c}" aria-pressed="${c===S.cab}">${esc(plainCab(y,c))}</button>`).join('')}</div>`:'')+
- (p?`<button class="shot" data-p="${S.cab}" aria-label="Larger photo of ${esc(shotOf(y,S.cab))}"><img src="photos/${p.file}" alt="${esc(shotOf(y,S.cab))}"></button><p class="cap">${capOf(y,p)}</p><p class="by">${creditOf(p)}.</p>`:`<p class="sub" style="margin-top:14px">I don’t have a photo of ${esc(cab[S.cab])==='Every seat'?'these seats':esc(cab[S.cab])+' seats on this plane'} yet.</p>`)}
+ (p?`<button class="shot" data-p="${S.cab}" aria-label="Larger photo of ${esc(shotOf(y,S.cab))}"><img src="photos/${p.file}" alt="${esc(shotOf(y,S.cab))}"></button><p class="cap">${capOf(y,p)}</p><p class="by">${creditOf(p)}.</p>`:`<p class="sub none" style="margin-top:14px">I don’t have a photo of ${esc(cab[S.cab])==='Every seat'?'these seats':esc(cab[S.cab])+' seats on this plane'} yet.</p>`)}
 function seat(y){if(!y.decks.length)return'';if(!S.seat)return'<div id="fact" class="idle"><div><b>Pick a seat</b><br>Outlined seats are exit rows or have no seat in front.</div></div>';
  const n=parseInt(S.seat),L=S.seat.slice(-1),f=fact(y,n,L),a=AL[y.air].cab,p=y.pitch&&y.pitch[f.z],w=y.width&&y.width[f.z],q=shot(y,f.z);
  const s=[p&&(/bed/.test(p)?inch(p):p+' in between rows'),w&&(/more/.test(w)?'15.5 in or more':w+' in')+' wide'].filter(Boolean).join(', ');
@@ -104,7 +113,7 @@ function numbers(y){const cab=AL[y.air].cab,name=AL[y.air].name,has=k=>y[k]&&y.s
  const am=y.am?y.seats.map((s,i)=>`${cab[s[0]]}: ${y.am[i].join(', ')}.`).filter((v,i,l)=>l.indexOf(v)===i):[],same=y.am&&y.am.every(v=>v.join()===y.am[0].join());
  return`<details${y.decks.length?'':' open'}><summary>Legroom, width and seat counts</summary>${y.seats.length?`<table><thead><tr><th></th><th>Seats</th>${has('pitch')?'<th>Row spacing</th>':''}${has('width')?'<th>Width</th>':''}</tr></thead><tbody>${y.seats.map(([c,n])=>`<tr><th scope="row">${cab[c]}</th><td>${n}</td>${has('pitch')?cell(y.pitch[c]):''}${has('width')?cell(y.width[c]):''}</tr>`).join('')}</tbody></table>`:`<p>${y.total} seats</p>`}
  ${y.am?`<p class="sub">${same?'Every cabin: '+y.am[0].join(', ')+'.':am.join(' ')}</p>`:''}${y.note?`<p class="sub">${esc(y.note)}</p>`:''}<p class="sub">${y.decks.length?'Drawn from the seat map':'Numbers'} ${y.via?'from':'on'} <a href="${esc(y.url)}" target="_blank" rel="noopener">${own(esc(name))} site</a>, ${y.via?`as a search showed them on ${dl(y.read,1)}. ${['FFT','AAY'].includes(y.air)?'The government’s list of its planes':'The government’s record of seats flown'} has the same total. `:`read ${dl(y.read||LJ.read,1)}. `}${y.counted?'The totals are counted from its map. ':''}${y.decks.length?'Not to scale.':''}</p></details>`}
-function about(){const y=cur,f=S.f,p=f&&f.plane,w=S.w,g=f&&f.guess,name=o=>o.ver?`${short(o.type)}, ${o.ver}`:short(o.type);
+function about(){const y=cur,f=S.f,p=f&&f.plane,w=S.w,g=f&&f.guess,name=o=>!o.ver?short(o.type):o.ver.startsWith(short(o.type))?o.ver:`${short(o.type)}, ${o.ver}`;
  return`<h2>${f&&f.trip?esc(named(f.trip.air))+(f.trip.at===-2?'':f.trip.at<0?' '+f.trip.n:', '+clock(f.trip.at)):f?(f.from?`${esc(f.from.city)} to ${esc(f.to.city)}`:esc(fn(f.flight))):`${esc(AL[y.air].name)} ${esc(short(y.type))}`}</h2>`+
  (f?`<p class="sub">${f.trip?'':f.from?esc(fn(f.flight))+'. ':''}${g?`${f.word} ${an(p[1])}. ${g}`:`In the air now on ${esc(p[0])}, ${an(p[1])}${p[3]?` built in ${esc(p[3])}`:''}.`}</p>`:'')+
  (f&&f.mix&&f.mix.length>1?`<p class="links">${f.mix.map(([k,id,n],i)=>{const o=LY.find(q=>q.id===id);return`<button data-mix="${i}" aria-pressed="${i===(f.at||0)}">${esc(o?name(o):short(k)+(f.mix.some(m=>m[0]===k&&m[1])?', version unknown':''))}: ${n} flight${n===1?'':'s'}</button>`}).join('')}</p>`:'')+
@@ -158,12 +167,17 @@ async function find(v,leg){$('list').innerHTML='';const me=seek=Symbol(),k=parse
 $('find').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(v)find(v)};$('note').onclick=e=>{const b=e.target.closest('[data-a]');if(b){$('at').value=b.dataset.t;trip(b.dataset.a,b.dataset.b,b.dataset.t)}};
 // ---------- a route and a time ----------
 let RT,PL;const clock=m=>`${(m/60|0)%12||12}:${String(m%60).padStart(2,'0')} ${m<720?'am':'pm'}`;
-const loaded=async()=>{if(RT)return;const[r]=await Promise.all([fetch('routes.json').then(r=>r.json()),flown()]);PL={...r.cities};for(const l of Object.values(FL.seen))for(const s of l)for(const e of[s[2],s[3]])if(e&&!PL[e[0]])PL[e[0]]=e[1];RT=r};
+const loaded=async()=>{if(RT)return;const[r]=await Promise.all([fetch('routes.json').then(r=>r.json()),flown()]);PL={...r.cities};for(const l of Object.values(FL.seen))for(const s of l)for(const e of[s[2],s[3]])if(e&&!PL[e[0]])PL[e[0]]=Object.entries(r.cities).some(([c,n])=>n.split(',')[0]===e[1]&&(r.lands[c]||'US')!==e[2])?e[1]+', '+e[2]:e[1];RT=r};
 // a code, a city, or "City (CODE)" to a list of airports; New York means all of them
-function places(v){const m=v.match(/\(([A-Z]{3})\)\s*$/i),c=(m?m[1]:v).trim().toUpperCase();if(PL[c])return[c];if(/^[A-Z]{3}(\+[A-Z]{3})+$/.test(c))return c.split('+').filter(x=>PL[x]);
+const NICK={NYC:'JFK+LGA+EWR',NEWYORKCITY:'JFK+LGA+EWR',NEWYORK:'JFK+LGA+EWR',WAS:'DCA+IAD',DC:'DCA+IAD',WASHINGTONDC:'DCA+IAD',CHI:'ORD+MDW',LON:'LHR+LGW+STN+LCY',PAR:'CDG+ORY',TYO:'HND+NRT',
+ HEATHROW:'LHR',LONDONHEATHROW:'LHR',GATWICK:'LGW',STANSTED:'STN',LAGUARDIA:'LGA',KENNEDY:'JFK',OHARE:'ORD',MIDWAY:'MDW',DULLES:'IAD',REAGAN:'DCA',NATIONAL:'DCA',HANEDA:'HND',NARITA:'NRT',CHARLESDEGAULLE:'CDG',ORLY:'ORY',LOVEFIELD:'DAL',HOBBY:'HOU',
+ LA:'LAX',SF:'SFO',VEGAS:'LAS',PHILLY:'PHL',NOLA:'MSY',MAUI:'OGG',OAHU:'HNL',KAUAI:'LIH',KONA:'KOA'};
+function places(v){const nick=NICK[plain(v)];if(nick)return nick.split('+').filter(x=>PL[x]);
+ const m=v.match(/\(([A-Z]{3})\)\s*$/i),c=(m?m[1]:v).trim().toUpperCase();if(PL[c])return[c];if(/^[A-Z]{3}(\+[A-Z]{3})+$/.test(c))return c.split('+').filter(x=>PL[x]);
  const s=plain(v),E=Object.entries(PL),hit=E.filter(e=>plain(e[1])===s);if(hit.length||s.length<3)return hit.map(e=>e[0]);const near=E.filter(e=>plain(e[1]).startsWith(s));return new Set(near.map(e=>e[1])).size===1?near.map(e=>e[0]):[]}
+const towns=v=>Object.entries(RT.cities).filter(([,n])=>n.includes(',')&&plain(n.split(',')[0])===plain(v));
 const label=l=>l.length===1?`${PL[l[0]]} (${l[0]})`:PL[l[0]]||'';
-const Q={a:[],b:[],at:'',all:0,rows:[],on:null};
+const Q={a:[],b:[],at:'',all:0,rows:[],on:null,sort:'best',tier:'back'};
 function rows(a,b){const out=[];for(const x of a)for(const y of b){for(const[air,at,n,mix]of(RT.routes[x]||{})[y]||[])out.push({air,at,n,mix,a:x,b:y});
   for(const[air,mo,mix]of(RT.abroad.routes[x]||{})[y]||[])out.push({air,at:-2,mo,n:'',mix,a:x,b:y});
   if(!((RT.routes[x]||{})[y]))for(const f in FL.seen)for(const s of FL.seen[f])if(s[2]&&s[3]&&s[2][0]===x&&s[3][0]===y&&/^[A-Z]{3}\d+$/.test(f))out.push({air:by(f),at:-1,n:f.slice(3),mix:[[s[1][4],'',1]],a:x,b:y,saw:s})}
@@ -171,29 +185,106 @@ function rows(a,b){const out=[];for(const x of a)for(const y of b){for(const[air
 const plainCab=(y,c)=>{const n=AL[y.air].cab[c];return n==='Delta One'?n:n.replace(AL[y.air].name+' ','')};
 // some airlines' planes only have a type and a seat count: x is [type, layout, flights, seats]
 const has=(x,air)=>{const l=LY.filter(y=>y.air===air&&y.type===x[0]);return!!x[1]||l.length>1||l.length===1&&!x[3]},PARTNER={SKW:'Alaska, American, Delta or United',RPA:'American, Delta or United'};
-const cabin=([k,id,,avg],air,mo)=>{const all=LY.filter(y=>y.air===air&&y.type===k),y=all.find(y=>y.id===id)||(all.length===1&&!avg?all[0]:null);return y?`${esc(short(k))}<br><small>${y.seats.length>1?y.seats.map(([z,n])=>`${n} ${esc(plainCab(y,z))}`).join(', '):total(y)+' seats'}</small>`:`${esc(short(k))}<br><small>${avg?`${mo?'About ':''}${avg} seats${all.length>1?', version not known':''}`:all.length?'Version not known':'Seats not known'}</small>`};
-function listing(){const t=Q.at===''?null:+Q.at,gap=r=>r.at<0?0:Math.abs(r.at-t),short6=Q.all||Q.rows.length<=6?Q.rows:t===null?Q.rows.slice(0,6):[...Q.rows].sort((x,y)=>gap(x)-gap(y)).slice(0,6).sort((x,y)=>x.at-y.at||x.air.localeCompare(y.air)),many=Q.a.length>1||Q.b.length>1;
+const MONTHNAME=v=>new Date(v+'-15T12:00').toLocaleDateString('en-US',{month:'long'});
+const gapTo=r=>{const[y,m]=$('when').value.split('-').map(Number),[ry,rm]=RT.month.split('-').map(Number);return(y-ry)*12+m-(r.mo||rm)};
+
+// work out each flight's likely plane, its odds in the month you fly, and what your seat would be like on it
+function weigh(){
+ for(const r of Q.rows){
+  const route=Q.rows.filter(x=>x.air===r.air&&x.a===r.a&&x.b===r.b&&Math.min(x.at,0)===Math.min(r.at,0));
+  r.odds=r.saw?0:chance(r,route,(r.mo?RT.abroad.odds:RT.odds)[r.air],RT.steps,RT.wide,gapTo(r));
+  r.facts=facts(LY,r.air,r.mix[0],Q.tier);
+  const seen=new Map(),all=route.reduce((n,x)=>n+x.of,0);
+  for(const x of route)for(const c of x.mix)seen.set(c.slice(0,2).join(),[...(seen.get(c.slice(0,2).join())||[c,0]).slice(0,1),((seen.get(c.slice(0,2).join())||[c,0])[1])+c[2]]);
+  r.steady=!r.saw&&steady([...seen.values()].filter(([,n])=>n/all>=.05).map(([c])=>facts(LY,r.air,c,Q.tier)))}}
+
+const near=()=>[...Q.rows].sort((x,y)=>Math.abs(x.at-Q.at)-Math.abs(y.at-Q.at)).slice(0,6);
+const inScope=()=>Q.at===''||Q.rows.every(r=>r.at<0)?Q.rows:near();
+const byTime=(x,y)=>x.at-y.at||(x.at===-2?y.of-x.of:0)||x.air.localeCompare(y.air);
+const byBest=(x,y)=>better(x.facts,y.facts,Q.tier)||(y.steady-x.steady)||y.odds-x.odds||byTime(x,y);
+
+// what to open first: the pick, or with a time typed in, the closest flight that has seats to show
+function first(){
+ if(Q.at==='')return(pick(Q.rows,Q.tier)||{}).row||[...Q.rows].sort(byBest)[0];
+ const l=near(),close=l.filter(r=>Math.abs(r.at-Q.at)<=60),drawn=r=>(LY.find(y=>y.id===r.mix[0][1])||{decks:[]}).decks.length;
+ return close.find(r=>drawn(r)&&r.of>9)||close.find(drawn)||l[0]}
+
+const inches=f=>f.rows?(f.rows[0]===f.rows[1]?f.rows[0]:f.rows.join('–'))+' in between rows':'';
+const share=m=>m===0?'no middle seats':m<.17?'about 1 seat in 7 is a middle':m<.28?'about 1 seat in '+Math.round(1/m)+' is a middle':m<.36?'1 seat in 3 is a middle':'nearly 4 seats in 10 are middles';
+function said(f){
+ if(f.none)return`No ${TIERS[Q.tier].toLowerCase()}`;
+ const l=Q.tier==='front'?[f.bed?'Bed':'',f.aisles?'every seat on an aisle':'',inches(f),f.across]:[inches(f),f.across?f.across+' across':''];
+ const t=l.filter(Boolean).join(', ');return t?t[0].toUpperCase()+t.slice(1):Q.tier==='back'?'Layout not known':'Seat details not known'}
+const planeOf=r=>{const[k,id,,avg]=r.mix[0],all=LY.filter(y=>y.air===r.air&&y.type===k),y=all.find(y=>y.id===id)||(all.length===1&&!avg?all[0]:null),n=r.facts.seats;
+ return esc(short(k))+(y?`, ${n&&n!==total(y)?`${n} of ${total(y)} seats`:total(y)+' seats'}`:avg?`, ${r.mo?'about ':''}${avg} seats`:'')+(!y&&all.length>1?', version not known':'')};
+const nameOf=r=>`${esc(named(r.air))}${r.at>=0?' at '+clock(r.at):r.at===-1?' '+r.n:''}`;
+// Hawaiian's flights are in the records as Alaska's, and only Hawaiian flies these
+const brand=r=>PARTNER[r.air]?'Sold by '+PARTNER[r.air]:r.air==='ASA'&&['B712','A332','A21N'].includes(r.mix[0][0])?'Flown by Hawaiian':'';
+
+const pct=n=>(n===8||n===11||n===18||n>79&&n<90?'an ':'a ')+n+'%';
+function verdict(l){
+ const tier=TIERS[Q.tier].toLowerCase(),month=MONTHNAME($('when').value),got=pick(l,Q.tier),box=(a,b)=>`<p class="verdict"><b>${a}</b>${b||''}</p>`;
+ if(l.every(r=>r.facts.none))return box(`None of these flights usually has ${tier}.`);
+ if(!got)return box('I can’t pick one here.',l.every(r=>!r.facts.across&&!r.facts.rows)?`I don’t have enough on ${tier} on these planes to compare them.`:l.every(r=>r.saw)?'I’ve only seen these flights once each.':'I don’t have enough flights to go on.');
+ const f=got.row.facts,r=got.row,what=[Q.tier==='front'&&f.bed?'a bed':'',Q.tier==='front'&&f.aisles?'every seat on an aisle':'',f.rows?inches(f):'',f.middles!==null&&!f.aisles?share(f.middles):''].filter(Boolean);
+ const sure=r.steady?`${esc(named(r.air))} flies the same kind of seat on all its usual planes here.`:`${got.risky?'The planes change a lot here, so there’s only':'There’s'} about ${pct(r.odds)} chance it’s still this plane in ${month}.`;
+ if(got.same&&l.length>1){
+  const known=l.filter(x=>x.facts.rows).map(x=>x.facts.rows),across=new Set(l.map(x=>x.facts.across)),lo=Math.min(...known.map(x=>x[0])),hi=Math.max(...known.map(x=>x[1]));
+  const bits=[f.bed?'a bed':'',f.aisles?'every seat on an aisle':'',across.size===1&&f.across?f.across+' across':share(f.middles||0),known.length?`${lo===hi?lo:lo+'–'+hi} in between rows${known.length<l.length?' on the ones I have numbers for':''}`:''].filter(Boolean);
+  return box(`${TIERS[Q.tier]} is about the same on all of these.`,`${cap(list(bits))}. Go by price and time.`)}
+ const others=got.ties-1,only=l.length>1;
+ return box(`${only?got.risky?'Best seats, if you’re lucky: ':'Best bet: ':''}${nameOf(r)}`,`${cap(list(what))}. ${sure}${others?` ${others===1?'One other flight has':others+' others have'} seats just as good.`:''}${got.gamble?` ${nameOf(got.gamble)} is better, ${said(got.gamble.facts).toLowerCase()}, but it’s only ${got.gamble.odds}% likely.`:''}`)}
+const cap=t=>t&&t[0].toUpperCase()+t.slice(1);
+
+function listing(){
+ const scope=inScope(),timed=Q.rows.some(r=>r.at>=0),many=new Set(Q.rows.map(r=>r.a+r.b)).size>1,best=pick(scope,Q.tier);
+ const order=(Q.sort==='best'?byBest:byTime),rowsNow=Q.all?[...Q.rows].sort(order):[...scope].sort(order).slice(0,6);
+ if(Q.on&&!rowsNow.includes(Q.on)){rowsNow.push(Q.on);rowsNow.sort(order)}
  const no=new Set(Q.a.flatMap(a=>Q.b.flatMap(b=>[...(RT.also[a]||{})[b]||[],...(RT.abroad.also[a]||{})[b]||[]]))),nm=[...no].map(c=>(Object.values(NM.airlines).find(x=>x[0]===c)||[c,RT.abroad.names[c]||c])[1]);
- $('list').innerHTML=`<h2>${esc(PL[Q.a[0]])} to ${esc(PL[Q.b[0]])}</h2>`+short6.map(r=>{const m=r.mix[0],p=Math.round(100*m[2]/r.of);return`<button class="dep" data-k="${r.key}" aria-pressed="${r===Q.on}"><b>${r.at===-2?'Any time':r.at<0?'Flight '+r.n:clock(r.at)}</b><span>${esc(named(r.air))}${PARTNER[r.air]?`<br><small>Sold by ${PARTNER[r.air]}</small>`:''}${many?`<br><small>${r.a} to ${r.b}</small>`:''}</span><em style="font-style:normal">${cabin(m,r.air,r.mo)}</em><i>${r.saw?`Seen ${new Date(r.saw[0]*1000).toLocaleDateString('en-US',{month:'long',day:'numeric'})}`:`${m[2]} of ${r.of} flights${r.mo&&MON(r.mo)!==MON()?' in '+MON(r.mo).split(' ')[0]:''}<u><s style="width:${p}%"></s></u>`}</i></button>`}).join('')+
- (short6.length<Q.rows.length?`<p class="links"><button data-all="1">Show all ${Q.rows.length} departures</button></p>`:'')+(Q.rows.some(r=>r.mo)?`<p class="sub">Records for flights abroad are monthly totals with no departure times.${Q.rows.some(r=>r.saw)?' The numbered flights are ones I’ve seen in the air.':''}</p>`:'')+(nm.length?`<p class="sub">Also on this route, but I don’t have their planes: ${esc(list(nm))}.</p>`:'')}
+ const blank=[...new Set(scope.filter(r=>!r.facts.none&&!r.facts.rows&&!r.facts.bed).map(r=>named(r.air)))],ranked=scope.some(r=>r.facts.rows);
+ const row=r=>`<button class="dep" data-k="${r.key}" aria-pressed="${r===Q.on}">
+  <b>${r.at===-2?'Any time':r.at<0?'Flight '+r.n:clock(r.at)}</b>
+  <span>${esc(named(r.air))}${brand(r)?`<br><small>${brand(r)}</small>`:''}${many?`<br><small>${r.a} to ${r.b}</small>`:''}</span>
+  <em>${said(r.facts).replace(/\d(-\d)+/,'<span class="nb">$&</span>')}<br><small>${planeOf(r)}</small></em>
+  <i>${r.saw?`Seen ${new Date(r.saw[0]*1000).toLocaleDateString('en-US',{month:'long',day:'numeric'})}`:r.odds?`${r.odds}% likely${r.steady&&!r.facts.none?', same seats if not':''}<u><s style="width:${r.odds}%"></s></u>`:`${r.mix[0][2]} of ${r.of} flights in ${MON(r.mo||+RT.month.slice(5)).split(' ')[0]}`}</i></button>`;
+ $('list').innerHTML=`<h2>${esc(PL[Q.a[0]])} to ${esc(PL[Q.b[0]])}</h2>
+ <div class="tiers" role="group" aria-label="Cabin you’d book">${Object.entries(TIERS).map(([k,n])=>`<button data-tier="${k}" aria-pressed="${k===Q.tier}">${n}</button>`).join('')}</div>${verdict(scope)}`+
+ (timed&&Q.rows.length>1?`<div class="sort" role="group" aria-label="Order">Sorted by ${[['best','best seats'],['time','time']].map(([k,n])=>`<button data-sort="${k}" aria-pressed="${k===Q.sort}">${n}</button>`).join('')}</div>`:'')+
+ rowsNow.map(row).join('')+
+ (!Q.all&&rowsNow.length<Q.rows.length?`<p class="links"><button data-all="1">Show all ${Q.rows.length} flights</button></p>`:'')+
+ (Q.tier!=='front'&&ranked&&blank.length?`<p class="sub">I don’t have row spacing for some ${esc(list(blank))} planes, so those come after the ones I do.</p>`:'')+
+ (Q.rows.some(r=>r.mo)?`<p class="sub">Records for flights abroad are monthly totals with no departure times.${Q.rows.some(r=>r.saw)?' The numbered flights are ones I’ve seen in the air.':''}</p>`:'')+
+ (nm.length?`<p class="sub">Also on this route, but I don’t have their planes: ${esc(list(nm))}.</p>`:'')}
 const MON=m=>new Date(`${RT.month.slice(0,4)}-${String(m||RT.abroad.month).padStart(2,'0')}-15T12:00`).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-function pickRow(r){Q.on=r;listing();const end=c=>({code:c,city:PL[c],country:RT.lands[c]||(RT.cities[c]?'US':'')}),m=r.mix[0],p=100*m[2]/r.of;
+function pickRow(r){Q.on=r;listing();S.cab=null;const end=c=>({code:c,city:PL[c],country:RT.lands[c]||(RT.cities[c]?'US':'')}),m=r.mix[0],p=100*m[2]/r.of;
  const base={status:'guess',trip:r,flight:r.air+r.n};
  if(r.saw){const e=x=>({code:x[0],city:x[1],country:x[2]});return go(r.air,m[0],{...base,plane:r.saw[1],from:e(r.saw[2]),to:e(r.saw[3]),rebuilt:r.saw[4],word:'Last seen as',best:'Last seen as',guess:'I’ve only seen it once, so I can’t say how often it changes.'})}
- const i=RT.steps.filter(s=>p>=s).length-1,o=((r.mo?RT.abroad.odds:RT.odds)[r.air]||[])[i],word=r.of<10?'Probably':p>=75?'Usually':p>=50?'Most often':'It changes a lot. Most often';
- const guess=`It flew ${m[2]===r.of?`all ${r.mo?'of '+own(esc(named(r.air)))+' ':''}${r.of}`:`${m[2]} of ${r.mo?own(esc(named(r.air)))+' ':''}${r.of}`} ${r.mo?`flights on this route in ${MON(r.mo)}.${m[1]&&new Set(LY.filter(y=>y.air===r.air&&y.type===m[0]).map(total)).size>1?' I worked out the version from the seats per flight.':''}`:`flights at this time in ${MON(+RT.month.slice(5))}.`}${r.of<10?' That’s not many, so don’t lean on it.':o?` In my test on ${esc(named(r.air))}, ${r.mo?'routes':'departures'} this steady had the same ${m[1]?'cabin':'plane'} ${o}% of the time a month later.`:''}`;
+ const month=MONTHNAME($('when').value),word=r.of<10?'Probably':p>=75?'Usually':p>=50?'Most often':'It changes a lot. Most often';
+ const guess=`It flew ${m[2]===r.of?`all ${r.mo?'of '+own(esc(named(r.air)))+' ':''}${r.of}`:`${m[2]} of ${r.mo?own(esc(named(r.air)))+' ':''}${r.of}`} ${r.mo?`flights on this route in ${MON(r.mo)}.${m[1]&&new Set(LY.filter(y=>y.air===r.air&&y.type===m[0]).map(total)).size>1?' I worked out the version from the seats per flight.':''}`:`flights at this time in ${MON(+RT.month.slice(5))}.`}${r.of<10?' That’s not many, so don’t lean on it.':r.odds?` ${r.odds<50?'But planes get moved around: in':'In'} ${month} there’s about ${pct(r.odds)} chance of the same ${m[1]?'cabin':'plane'}, going by how ${r.mo?'routes':'departures'} like this held up in my test.`:''}`;
  if(!has(m,r.air)){S.f=null;document.body.classList.remove('home');document.body.classList.add('busy');history.replaceState(null,'','#'+r.key);const rest=r.mix.slice(1).filter(x=>x[2]/r.of>=.1).map(x=>`${an(NM.types[x[0]]||x[0])}${x[3]?` with ${r.mo?'about ':''}${x[3]} seats`:''} (${x[2]})`);
   return say(`${word} ${an(NM.types[m[0]]||m[0])}${m[3]?` with ${r.mo?'about ':''}${m[3]} seats`:''}.`,`<p class="sub">${guess}${rest.length?` Other flights: ${list(rest)}.`:''}</p><p class="sub">I don’t have ${own(esc(named(r.air)))} cabins for ${LY.some(y=>y.air===r.air&&y.type===m[0])?'the version it flies here':'this plane'}, so I can’t show the seats.</p>`)}
  go(r.air,m[0],{...base,plane:['',NM.types[m[0]],0,'',m[0],r.air],from:end(r.a),to:end(r.b),id:m[1],of:r.of,mix:r.mix.filter(x=>has(x,r.air)&&(x===m||x[2]/r.of>=.1)),word,best:word,guess:guess+(!m[1]&&m[3]?` These flights average ${m[3]} seats.`:'')})}
 async function trip(a,b,at,key){document.body.classList.remove('home');document.body.classList.add('busy');$('list').innerHTML='';say('Looking.');
  try{await loaded()}catch(e){return say('I couldn’t load the flight history. Try again in a minute.')}
- const A=places(a),B=places(b);if(!A.length||!B.length)return say(`I don’t know the airport “${esc(A.length?b:a)}”. Try a city like Atlanta or a code like ATL.`);
- $('from').value=label(A);$('to').value=label(B);Object.assign(Q,{a:A,b:B,at,all:0,rows:rows(A,B),on:null});
- if(!Q.rows.length){const no=[...new Set(A.flatMap(x=>B.flatMap(y=>[...(RT.also[x]||{})[y]||[],...(RT.abroad.also[x]||{})[y]||[]])))];return say(`I don’t have any flights from ${esc(PL[A[0]])} to ${esc(PL[B[0]])}.`,`<p class="sub">${no.length?'Only airlines whose planes I don’t have fly it nonstop.':'I only cover nonstop flights. Between two other countries, I only know the ones I’ve seen flying.'}</p>`)}
- $('note').innerHTML='';let r=key&&Q.rows.find(x=>x.key===key);if(!r)r=at===''?Q.rows[0]:[...(Q.rows.some(x=>x.of>9)?Q.rows.filter(x=>x.of>9):Q.rows)].sort((x,y)=>Math.abs(x.at-at)-Math.abs(y.at-at))[0];if(key&&at===''&&r.at>=0){Q.at=String(r.at)}pickRow(r)}
+ let A=places(a),B=places(b);const flies=(x,y)=>[RT.routes,RT.abroad.routes].some(R=>(R[x]||{})[y]);
+ // two towns with one name: take the one with flights to the other end, or ask if both have them
+ if(!A.length!==!B.length){const back=!B.length,v=back?b:a,l=towns(v),good=l.filter(([c])=>(back?A:B).some(o=>back?flies(o,c):flies(c,o)));
+  if(good.length===1)back?B=[good[0][0]]:A=[good[0][0]];
+  else if(l.length>1)return say(`Which ${esc(l[0][1].split(',')[0])}?`,`<p class="links">${l.map(([c,n])=>`<button data-a="${esc(back?a:c)}" data-b="${esc(back?c:b)}" data-t="${at}">${esc(n)}</button>`).join('')}</p>`)}
+ if(!A.length||!B.length)return say(`I don’t know the airport “${esc(A.length?b:a)}”. Pick one from the list, or use a code like ATL.`);
+ $('from').value=label(A);$('to').value=label(B);Object.assign(Q,{a:A,b:B,at,all:0,rows:rows(A,B),on:null,sort:at===''?'best':'time'});
+ if(!Q.rows.length){const no=[...new Set(A.flatMap(x=>B.flatMap(y=>[...(RT.also[x]||{})[y]||[],...(RT.abroad.also[x]||{})[y]||[]])))];return say(`I don’t have any flights from ${esc(PL[A[0]])} to ${esc(PL[B[0]])}.`,`<p class="sub">${no.length?'Only airlines whose planes I don’t have fly it nonstop.':A.concat(B).every(c=>RT.cities[c]&&!RT.lands[c])?'I only cover nonstop flights. Some regional partners and smaller airlines, like Sun Country and Breeze, aren’t in the records for flights inside the US.':'I only cover nonstop flights. Between two other countries, I only know the ones I’ve seen flying.'}</p>`)}
+ $('note').innerHTML='';weigh();let r=key&&Q.rows.find(x=>x.key===key);if(!r)r=first();pickRow(r)}
+$('when').innerHTML=Array.from({length:12},(_,i)=>{const d=new Date(),x=new Date(d.getFullYear(),d.getMonth()+i,15),v=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`;return`<option value="${v}"${i===1?' selected':''}>${x.toLocaleDateString('en-US',{month:'short',year:'numeric'})}</option>`}).join('');
 $('at').innerHTML+=Array.from({length:19},(_,i)=>`<option value="${(i+5)*60}">${(i+5)%12||12} ${i<7?'am':'pm'}</option>`).join('');
 $('trip').onsubmit=e=>{e.preventDefault();const a=$('from').value.trim(),b=$('to').value.trim();if(!a)$('from').focus();else if(!b)$('to').focus();else trip(a,b,$('at').value)};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all){Q.all=1;listing()}else{pickRow(Q.rows.find(r=>r.key===b.dataset.k));$('list').querySelector(`[data-k="${b.dataset.k}"]`).focus()}};
+$('list').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.all){Q.all=1;listing()}
+ else if(d.sort){Q.sort=d.sort;listing();$('list').querySelector(`[data-sort="${d.sort}"]`).focus()}
+ else if(d.tier){Q.tier=d.tier;weigh();pickRow(first());$('list').querySelector(`[data-tier="${d.tier}"]`).focus()}
+ else{pickRow(Q.rows.find(r=>r.key===d.k));const on=$('list').querySelector(`[data-k="${d.k}"]`);if(on)on.focus({preventScroll:true});if(matchMedia('(max-width:820px)').matches&&!document.body.classList.contains('busy'))document.querySelector('.wrap').scrollIntoView()}};
+$('when').onchange=()=>{if(Q.rows.length&&Q.on&&$('list').innerHTML){weigh();pickRow(Q.on)}};
 if(!LIVE)$('more').innerHTML='<a href="/projects/know-your-plane/">How this works</a>';
 function options(){const n={};for(const c of Object.values(PL))n[c]=(n[c]||0)+1;$('cities').innerHTML=Object.entries(PL).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,t])=>`<option value="${esc(t)} (${c})">`).join('')+Object.keys(n).filter(c=>n[c]>1&&['New York','Washington','Chicago','Houston','Dallas','London','Tokyo','Paris'].includes(c)).map(c=>`<option value="${esc(c)}">All airports</option>`).join('')}
 async function home(){document.body.classList.add('home');pickers();try{await loaded()}catch(e){return}options();if(!document.body.classList.contains('home')||$('note').innerHTML)return;

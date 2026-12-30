@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(Path(__file__).parent / 'pipeline'))
 from abroad import read as split
-from routes import departures
+from routes import departures, lookup, score, table
 from versions import judge
 
 END = date(2026, 10, 31)
@@ -50,6 +50,20 @@ class Departures(unittest.TestCase):
     def test_most_common_cabin_comes_first_and_rare_flights_are_dropped(self):
         got = departures([self.row(480, c) for c in 'BAAAB'] + [self.row(900)] * 3 + [self.row(480, a='BOS')])
         self.assertEqual(got, {('DAL', 'ATL', 'LAX'): [(480, '1', [['A21N', 'A', 3], ['A21N', 'B', 2]])]})
+
+
+class Odds(unittest.TestCase):
+    def test_history_is_scored_against_the_nearest_departure(self):
+        row = Departures.row
+        past = lookup([row(480)] * 20 + [row(900, 'B')] * 20)
+        self.assertEqual(past['DAL', 'ATL', 'LAX'], [(480, ('A21N', 'A'), 3, 2), (900, ('A21N', 'B'), 3, 2)])
+        got, missed = score(past, {row(500)[:5]: 3, row(500, 'B')[:5]: 1, row(700)[:5]: 2})
+        self.assertEqual((got, missed['DAL']), ({('DAL', 3, 2): [3, 4]}, 2))
+
+    def test_a_small_sample_leans_on_every_airline(self):
+        scores = [{('DAL', i, j): [9000, 10000] for i in range(4) for j in range(4)} | {('AAY', 3, 3): [0, 10]}]
+        got = table(scores)
+        self.assertEqual((got['DAL'][3][3], got['AAY'][3][3]), (90, 89))
 
 
 class Abroad(unittest.TestCase):
@@ -95,7 +109,11 @@ class Files(unittest.TestCase):
 
     def test_routes_use_known_layouts_and_cities(self):
         r, ids = json.loads(live.ROUTES), {y['id']: (y['air'], y['type']) for y in live.LAYOUTS['all']}
-        self.assertEqual({len(o) for o in r['odds'].values()}, {len(r['steps'])})
+        for table in r['odds'].values():
+            self.assertEqual({(len(gap), len(cell)) for gap in table for cell in gap}, {(len(r['steps']), len(r['wide']))})
+        for table in (*r['odds'].values(), *r['abroad']['odds'].values()):
+            flat = [n for gap in table for cell in gap for n in (cell if isinstance(cell, list) else [cell])]
+            self.assertTrue(all(0 <= n <= 100 for n in flat))
         for a, to in r['routes'].items():
             for b, trips in to.items():
                 self.assertTrue(a in r['cities'] and b in r['cities'], (a, b))
@@ -118,7 +136,7 @@ class Files(unittest.TestCase):
 
     def test_page_builds_with_all_its_data(self):
         p = live.page().decode()
-        for hole in ('/*LAYOUTS*/', '/*VERSIONS*/', '/*NAMES*/', '/*PHOTOS*/'):
+        for hole in ('/*COMPARE*/', '/*LAYOUTS*/', '/*VERSIONS*/', '/*NAMES*/', '/*PHOTOS*/'):
             self.assertNotIn(hole, p)
 
     def test_every_photo_fits_its_cabin_and_is_credited(self):

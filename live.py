@@ -297,7 +297,7 @@ class App:
 
 def page(live=True):
     j = lambda n: (HERE / 'data' / n).read_text(encoding='utf-8').replace('</', '<\\/')
-    out = (HERE / 'page.html').read_text(encoding='utf-8')
+    out = (HERE / 'page.html').read_text(encoding='utf-8').replace('/*COMPARE*/', (HERE / 'compare.js').read_text(encoding='utf-8'))
     for hole, name in (('LAYOUTS', 'layouts'), ('VERSIONS', 'versions'), ('NAMES', 'names'), ('PHOTOS', 'photos')):
         out = out.replace(f'/*{hole}*/', j(name + '.json'))
     return out.replace('/*LIVE*/true', '/*LIVE*/' + json.dumps(live)).encode()
